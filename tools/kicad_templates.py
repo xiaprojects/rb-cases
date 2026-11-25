@@ -664,11 +664,17 @@ def printed_ahrs(L):
     m = L.AHRS_MARGIN
     # seen from behind, the component side: x = minus the case x, y = the case z
     bx0, bx1, by0, by1 = -x1 + 1, -x0 - 1, z0 + m, z1 - m
-    # room up to the rear cover ribs, or to the converter and the rooms hanging from them
-    ceiling = L.Y_PLATE - L.RIB_H
-    for r in [L.CONVERTER] + list(L.ROOMS.values()):
-        if r and r[0] < x1 and r[1] > x0 and r[2] < z1 and r[3] > z0:
-            ceiling = min(ceiling, L.Y_PLATE - L.RIB_H - r[4])
+    # room up to the rear cover ribs, or to the nearest device over the plane: the converter and
+    # the rooms on the ribs, a device on the left wall, one on the back of the carrier
+    ceiling, over = L.Y_PLATE - L.RIB_H, None
+    fronts = [("5 V converter", L.CONVERTER and (*L.CONVERTER[:4], L.Y_PLATE - L.RIB_H - L.CONVERTER[4]))]
+    fronts += [(n, (*r[:4], L.Y_PLATE - L.RIB_H - r[4])) for n, r in L.ROOMS.items()]
+    wall = -L.BODY[0] / 2 + L.WALL
+    fronts += [(n, (wall, wall + h, z0w, z1w, L.Y_PLATE - d1)) for n, (d0, d1, z0w, z1w, h) in L.WALL_ROOMS.items()]
+    fronts += [(n, (*r[:4], L.Y_CARRIER_BACK)) for n, r in L.CARRIER_ROOMS.items()]
+    for name, r in fronts:
+        if r and r[0] < x1 and r[1] > x0 and r[2] < z1 and r[3] > z0 and r[4] < ceiling:
+            ceiling, over = r[4], name
     room = ceiling - (L.Y_CARRIER_BACK + L.AHRS_RAISE) - 1.6
     t = Template(d, f"{L.NAME}-ahrs-board", f"{L.DISPLAY_NAME} printed case: AHRS board",
                  f"A {bx1 - bx0:g} x {by1 - by0:g} mm IMU board for the AHRS plane of the carrier, glued flat.")
@@ -692,8 +698,8 @@ def printed_ahrs(L):
         "Seen from behind, the component side; up is up on the instrument, as the arrow on the plane.",
         f"Outline = the AHRS plane between its engraved marks, 1 mm inside its sides: {fits}.",
         "No mounting holes: glue the board flat with an epoxy rated above 100 °C, edges square to the arrow.",
-        f"Parts up to {room:.0f} mm tall clear the rear cover" + (" and the 5 V converter above the plane."
-                                                                 if ceiling < L.Y_PLATE - L.RIB_H else "."),
+        f"Parts up to {room:.0f} mm tall clear the rear cover" + (f" and the {over} above the plane." if over else
+                                                                 "."),
         "Wire it to the Pi GPIO, I2C bus 1: 3.3 V pin 1, SDA pin 3, SCL pin 5, GND pin 6. The RB software finds "
         "ICM-20948 and MPU-9250 family IMUs at 0x68 and BMP280/388/390 baros at 0x76 or 0x77.",
         "The plane is parallel to the panel; set the sensor orientation in the AHRS calibration of the RB software.",

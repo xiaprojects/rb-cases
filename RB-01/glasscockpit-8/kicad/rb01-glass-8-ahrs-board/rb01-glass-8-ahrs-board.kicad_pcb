@@ -9,7 +9,7 @@
 	(paper "A4")
 	(title_block
 		(title "Waveshare 8DP-CAPLCD printed case: AHRS board")
-		(date "2026-11-07")
+		(date "2026-11-13")
 		(rev "1")
 		(company "RB-Avionics")
 		(comment 1 "Board template for RB-01/glasscockpit-8")
@@ -95,7 +95,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "1d050bf2-b13e-4a52-b4f5-417a7416ae7a")
+		(uuid "d3e49137-6e8e-44f5-adfb-b55d95671431")
 	)
 	(gr_line
 		(start 117.7442 39.237899)
@@ -105,7 +105,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "6fbe490d-d5f1-4d12-b54e-0be6d210bb7e")
+		(uuid "173f8e91-0c30-4ee7-aecd-3514b37635fb")
 	)
 	(gr_line
 		(start 117.9898 39.4835)
@@ -115,7 +115,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "a48837db-c968-47ca-b74d-42636d911d63")
+		(uuid "866cd5e9-313f-40bc-9a3e-badd151ec466")
 	)
 	(gr_line
 		(start 118.1706 40.0571)
@@ -125,7 +125,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "78dc4c03-f0bd-4059-8fee-ac3b320c0e0f")
+		(uuid "60b6d3e2-79cb-4e01-a5f2-a8cb16419462")
 	)
 	(gr_line
 		(start 118.1706 62.2671)
@@ -135,7 +135,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "9d740b57-3714-4b7c-bc72-2c09ac30e67b")
+		(uuid "b491c5ce-cafc-40a7-9ff2-cd71ddc6d7ea")
 	)
 	(gr_line
 		(start 118.5093 62.2671)
@@ -145,7 +145,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "2aa80dc1-e476-4ca2-aa83-878f871fc789")
+		(uuid "40a90abc-cc06-47fd-abd4-85e7e864a6ce")
 	)
 	(gr_line
 		(start 118.6306 56.7671)
@@ -155,7 +155,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "baaa218a-074b-4f68-b789-9f0652f52481")
+		(uuid "1c02f3fd-4d80-4057-9991-9744b5a5bb4a")
 	)
 	(gr_line
 		(start 118.6306 62.1458)
@@ -165,7 +165,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "dc078331-9ca8-450f-ac4e-f59ff03bd7fc")
+		(uuid "4796bb51-7b63-4ed3-ad12-4d829e042d16")
 	)
 	(gr_line
 		(start 118.7211 56.2541)
@@ -175,7 +175,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "29927274-db8d-4226-8650-0b8e9c2db189")
+		(uuid "0323a820-04c8-403a-b960-2a26cdba1154")
 	)
 	(gr_line
 		(start 118.9815 55.8029)
@@ -185,7 +185,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "d6b86aa3-f374-4d46-b631-b80d966816de")
+		(uuid "babfc3cc-dba6-4a9a-8369-b89dcbd1780b")
 	)
 	(gr_line
 		(start 120.1664 54.618)
@@ -195,7 +195,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "01987f4b-6688-469a-a4fd-58bb18405a97")
+		(uuid "cc87ccd2-0458-473e-b295-af33d5b9d9bd")
 	)
 	(gr_line
 		(start 120.6176 54.3576)
@@ -205,7 +205,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "306f944b-4abc-412a-8e92-983e998995b1")
+		(uuid "c65ffd4a-46a1-403e-a2de-6665e6fdd939")
 	)
 	(gr_line
 		(start 121.1306 54.2671)
@@ -215,7 +215,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "62a238bb-31ac-486d-aa26-f2912902a7e9")
+		(uuid "ce337e36-3fd1-4e85-b03f-67841c65c3a3")
 	)
 	(gr_line
 		(start 123.3706 26.6571)
@@ -225,7 +225,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "f6bc2b33-6a08-451c-bf39-f02aba0255b2")
+		(uuid "d1ebcc63-638e-4072-9fcf-5d8ab147e883")
 	)
 	(gr_line
 		(start 123.3706 30.3602)
@@ -235,7 +235,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "e9da3b5c-d5b9-4122-8a37-7e4e4530d79e")
+		(uuid "85a4f3bc-59f5-439d-a7b6-d904df5c0cba")
 	)
 	(gr_line
 		(start 124.970599 26.6571)
@@ -245,7 +245,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "7ac0a841-914e-431b-ab9a-f54ca776ecfe")
+		(uuid "70ad3086-9728-41e6-80a4-bfa58a7fece6")
 	)
 	(gr_line
 		(start 124.970599 30.3602)
@@ -255,7 +255,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "6996688d-bf57-4a8c-8c74-ee75376db255")
+		(uuid "3373e21f-0c5b-4a6e-96ba-aafd3e9183bd")
 	)
 	(gr_line
 		(start 124.970599 42.831)
@@ -265,7 +265,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "ab7e7004-2dbb-481f-92b2-d0fe44115a9e")
+		(uuid "1bcabb9b-386d-4834-96ba-62f5afd4123b")
 	)
 	(gr_line
 		(start 124.970599 47.6807)
@@ -275,7 +275,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "ad1c9d0c-f7cc-4dab-9403-5c54110e530f")
+		(uuid "7dc49de5-14b0-4d06-a62c-c8e7ff6931e3")
 	)
 	(gr_line
 		(start 125.2331 42.6794)
@@ -285,7 +285,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "15b4fc32-cfb9-49a4-9274-1c46d0f3a8b3")
+		(uuid "c8d42e93-61c6-45b2-8e85-28f4b4f8d0e7")
 	)
 	(gr_line
 		(start 126.1306 54.2671)
@@ -295,7 +295,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "816aec36-667f-40c8-b118-25f9b9f42745")
+		(uuid "8bf44a48-52e2-411b-889b-88122981948e")
 	)
 	(gr_line
 		(start 126.6287 54.3522)
@@ -305,7 +305,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "8dcf19b8-3918-4219-8791-8a046960159d")
+		(uuid "4c368a44-cf63-47ea-8a21-06f1eb692fa7")
 	)
 	(gr_line
 		(start 128.3628 55.1324)
@@ -315,7 +315,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "79364f35-403c-4e6d-9739-c1c02eeb0c72")
+		(uuid "53442416-07d6-4526-bf20-0dd36caac05d")
 	)
 	(gr_line
 		(start 128.7365 55.4229)
@@ -325,7 +325,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "bf79b600-cfc0-4f6e-83e5-e6904ffa23dd")
+		(uuid "daaf9518-def3-4161-84a2-5c4d1906a1a2")
 	)
 	(gr_line
 		(start 129.0011 55.8154)
@@ -335,7 +335,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "b8b2eb5e-5f67-42cc-a90f-64ffb55f9092")
+		(uuid "e0aca38e-1922-423f-b623-e71a05bc0f7e")
 	)
 	(gr_line
 		(start 129.1706 40.406099)
@@ -345,7 +345,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "131e4486-a211-4ac7-b7dd-d33a0a25fb6d")
+		(uuid "e0c1d035-3119-4e56-bdd1-1ec5837e64d8")
 	)
 	(gr_line
 		(start 129.1706 50.105599)
@@ -355,7 +355,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "24875557-55ea-45a5-8c20-f450fd7105d1")
+		(uuid "5cf79697-9d3c-415a-a364-fbbdf4b12818")
 	)
 	(gr_line
 		(start 129.219 32.7571)
@@ -365,7 +365,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "fc439355-a55c-4bc1-b6a5-c51fab5c755b")
+		(uuid "b532b890-189f-4201-b498-df41bda30dc5")
 	)
 	(gr_line
 		(start 129.5704 57.3463)
@@ -375,7 +375,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "2a224906-0871-49fa-9ea1-2117f7e77c23")
+		(uuid "cddf4966-0b96-40f1-be8c-ba687f6169eb")
 	)
 	(gr_line
 		(start 129.6306 57.7671)
@@ -385,7 +385,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "cf4908f2-9096-494a-b412-3aa08df00fcb")
+		(uuid "84fb6855-16b8-464f-a317-01ddfbd14d3a")
 	)
 	(gr_line
 		(start 129.6306 80.9571)
@@ -395,7 +395,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "33b9913e-6e61-4f2d-814f-5004ff8263f3")
+		(uuid "dd8bedd9-7d5b-470b-b84d-09cca139a874")
 	)
 	(gr_line
 		(start 130.170599 40.5571)
@@ -405,7 +405,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "c78c7a36-0b75-4329-9ec9-1caa139d45b1")
+		(uuid "1a27ff9b-2e19-4da9-80e6-9ccf3dff98a6")
 	)
 	(gr_arc
 		(start 130.170599 40.5571)
@@ -416,7 +416,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "8c9d8463-229b-46f8-929d-24927b1e7ab6")
+		(uuid "5cf73b93-e34a-48fa-b164-00e46d85c513")
 	)
 	(gr_line
 		(start 130.1706 40.9834)
@@ -426,7 +426,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "97d17cce-c3e3-46e1-b81a-c30ba5098c8f")
+		(uuid "d2edd2a8-2933-47e9-820d-7b2a4c8aa9cc")
 	)
 	(gr_line
 		(start 130.1706 49.5282)
@@ -436,7 +436,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "07518290-da14-4cf0-9ae1-cce316d21e6d")
+		(uuid "c5a5de33-ea23-48ba-933f-aa725940bd56")
 	)
 	(gr_arc
 		(start 132.170599 76.5571)
@@ -447,7 +447,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "4e08be82-6e19-47d6-82ad-a4d5bace271d")
+		(uuid "8bfe4b42-1b32-4064-88c7-cd6ed2e0cdec")
 	)
 	(gr_line
 		(start 132.170599 76.5571)
@@ -457,7 +457,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "39d14e0e-928e-45ca-a3b6-79fcc36b959f")
+		(uuid "1ee1b149-a465-4cab-a6bb-96681dadfb9e")
 	)
 	(gr_line
 		(start 133.3706 26.6571)
@@ -467,7 +467,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "db57b66d-f8b6-4cd8-8f42-69e5710a5149")
+		(uuid "f0aeb91a-bbcd-4d76-afed-4f1c4c925597")
 	)
 	(gr_line
 		(start 133.3706 30.3602)
@@ -477,7 +477,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "de54e2c6-249e-4c9b-bbf1-a8c57a9e9099")
+		(uuid "06083828-a2cf-4cdd-8d15-ce2d734dd1df")
 	)
 	(gr_line
 		(start 134.9706 26.6571)
@@ -487,7 +487,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "a63211d3-95d4-4149-ba76-ad366d8a5ccc")
+		(uuid "b7595446-4e6d-4105-90a9-81c937d06dec")
 	)
 	(gr_line
 		(start 134.9706 30.3602)
@@ -497,7 +497,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "03175a5d-268d-4fc3-9690-126a13b4762b")
+		(uuid "6bcee8ba-0d3d-4144-ab5c-68bbfd451836")
 	)
 	(gr_line
 		(start 139.219 32.7571)
@@ -507,7 +507,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "5e4c29c7-95f3-4fb0-8351-c703e870a0c2")
+		(uuid "d2f44b1b-b80c-4101-a23f-9a39006f1abb")
 	)
 	(gr_line
 		(start 143.3706 26.6571)
@@ -517,7 +517,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "b695d434-cb5d-4d12-b2dc-2e4d65a37479")
+		(uuid "8bcb085f-c9c1-4959-86b9-1dc82104af1e")
 	)
 	(gr_line
 		(start 143.3706 30.3602)
@@ -527,7 +527,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "2f1c3db0-6cd2-40cc-9871-ff87dbbaeaf1")
+		(uuid "b83f44cd-3bc1-44e0-9c0d-a0f8add225f8")
 	)
 	(gr_line
 		(start 144.9706 26.6571)
@@ -537,7 +537,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "59ed45e9-9364-4411-bf52-a00ceb29ab30")
+		(uuid "3645cfa2-0f9c-4b96-9938-73b89f641455")
 	)
 	(gr_line
 		(start 144.9706 30.3602)
@@ -547,7 +547,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "cd7d5902-b725-48c2-87a4-3ba5c0686450")
+		(uuid "d9c573bd-7d29-486c-9a46-e7836dedb4c2")
 	)
 	(gr_line
 		(start 149.219 32.7571)
@@ -557,7 +557,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "0564b64b-f213-4de0-b510-7d5c4572a37c")
+		(uuid "77a0e1c4-3dcf-49f8-8ff2-e11ddf830c31")
 	)
 	(gr_line
 		(start 153.3706 26.6571)
@@ -567,7 +567,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "a8df47d6-17a5-4a1d-9ac6-694d0ae279cd")
+		(uuid "fc1fa849-7686-4aa2-8d79-50186600f793")
 	)
 	(gr_line
 		(start 153.3706 30.3602)
@@ -577,7 +577,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "11d25331-375d-422f-8e5c-6af76b85e8a8")
+		(uuid "57e1693a-cbb2-4fdc-81fe-eb93ed38d246")
 	)
 	(gr_line
 		(start 154.9706 26.6571)
@@ -587,7 +587,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "1fde2cce-c953-495d-a476-b282fa850558")
+		(uuid "c54f48c3-9518-4348-beab-4b84b9cfafe0")
 	)
 	(gr_line
 		(start 154.9706 30.3602)
@@ -597,7 +597,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "3f880fd8-f50b-41fe-960b-44692518502b")
+		(uuid "6f2876eb-8edb-4317-9ff5-a548a1d846f9")
 	)
 	(gr_line
 		(start 159.219 32.7571)
@@ -607,7 +607,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "6c757831-081f-4e4c-a7ec-fb8c4a7ca8e7")
+		(uuid "4a94df2e-08bb-450f-91fd-006a34474742")
 	)
 	(gr_line
 		(start 163.3706 26.6571)
@@ -617,7 +617,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "b84a3194-c99d-4708-bfdc-9965e3ab497e")
+		(uuid "be12c2fa-0903-45da-8d4a-07d21b44dcf1")
 	)
 	(gr_line
 		(start 163.3706 30.3602)
@@ -627,7 +627,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "f9e87e22-f052-4492-a69a-877f7ff110c8")
+		(uuid "ff68e840-31f4-4a7d-9a5b-360305caf906")
 	)
 	(gr_line
 		(start 163.3706 80.9571)
@@ -637,7 +637,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "5e07172b-fdc3-4410-b662-f62eb9120f0e")
+		(uuid "22edb51d-388a-4901-bf31-535c145b5c36")
 	)
 	(gr_line
 		(start 163.8706 81.0911)
@@ -647,7 +647,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "7dd93ef2-6820-4de0-81ca-1a5363a529a2")
+		(uuid "e2aea40a-db11-476c-8ff6-00e809bd85e4")
 	)
 	(gr_line
 		(start 164.2366 81.4571)
@@ -657,7 +657,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "ecabc24e-673d-4878-8d01-27a76aff2bde")
+		(uuid "bc21226a-43a4-4f1c-8e7e-0fee2b9c4dd8")
 	)
 	(gr_line
 		(start 166.170599 38.5571)
@@ -667,7 +667,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "e66ce16d-a1e4-4951-a61a-2be71a0c8dd0")
+		(uuid "1ea1e435-22b9-497a-bfd1-772a2f33023e")
 	)
 	(gr_arc
 		(start 166.170599 38.5571)
@@ -678,7 +678,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "9f3b61a4-c64b-44ec-9b92-e9743e63d46e")
+		(uuid "d446aa0e-a253-43af-abd8-2ec6a40c36c4")
 	)
 	(gr_line
 		(start 167.578199 30.8314)
@@ -688,7 +688,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "62db1618-2347-499d-a856-4e8509eb4771")
+		(uuid "fe70c1a4-8a81-459c-8cd1-d14c397d6ab7")
 	)
 	(gr_line
 		(start 167.6387 30.1395)
@@ -698,7 +698,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "5f40face-8756-46c9-a7cc-86d6723fcf0e")
+		(uuid "387abea2-fdfd-46e1-a1d4-a4da3fa67486")
 	)
 	(gr_line
 		(start 167.7706 75.8554)
@@ -708,7 +708,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "2107b1b2-2fbd-48c7-828b-f306e686622a")
+		(uuid "334fb5d2-fa7c-49d7-82df-acd6899d4546")
 	)
 	(gr_line
 		(start 167.7706 83.9383)
@@ -718,7 +718,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "f3ef65db-4973-4933-8f7e-e759326dccea")
+		(uuid "81dbb1f0-d789-438f-ac6a-cc6a64919840")
 	)
 	(gr_line
 		(start 167.8385 31.6571)
@@ -728,7 +728,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "0f22d25f-4034-4a47-abcc-663aa2e135bd")
+		(uuid "dbcbb636-bfcf-494c-9e6a-0cc6e195be98")
 	)
 	(gr_line
 		(start 167.858099 75.8049)
@@ -738,7 +738,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "4b46da2b-d04a-426d-a43e-bb00c70a076c")
+		(uuid "6a9d5eba-3012-4bc1-871e-80f43e541afe")
 	)
 	(gr_line
 		(start 168.0385 29.371499)
@@ -748,7 +748,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "2e248bb1-17c7-41f1-aee8-9fc02c2e0f27")
+		(uuid "b9d71632-c692-4fb1-96ea-7b59cc54e762")
 	)
 	(gr_line
 		(start 168.170599 40.9834)
@@ -758,7 +758,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "9b788442-bd07-4b8e-8091-0dbef6e444cf")
+		(uuid "6f27cf23-9bab-4ed9-8aa9-066167a9e5fe")
 	)
 	(gr_line
 		(start 168.170599 49.5282)
@@ -768,7 +768,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "be357ed8-3274-42d7-8ac9-2a42b224c853")
+		(uuid "7c460ac6-3927-4513-a31f-da4ac9bef43a")
 	)
 	(gr_line
 		(start 168.170599 58.3039)
@@ -778,7 +778,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "7e132bf4-16e6-48a5-a6da-d19a1b438b5c")
+		(uuid "616395d8-5b0b-40e2-9988-77fd5b189a9f")
 	)
 	(gr_line
 		(start 168.170599 66.8487)
@@ -788,7 +788,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "68f265b3-d202-4a2f-8d15-52347707274f")
+		(uuid "e8242e1f-f00f-4937-a550-7fb38252a278")
 	)
 	(gr_arc
 		(start 168.170599 74.5571)
@@ -799,7 +799,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "3a544bc6-1d13-4eeb-85be-21e22145f0d0")
+		(uuid "bb342ba6-d6b7-45fb-978f-eef2b27a0006")
 	)
 	(gr_line
 		(start 168.170599 74.5571)
@@ -809,7 +809,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "fec9a7e5-0504-48b2-8e2b-96ef0239eea9")
+		(uuid "30175abf-7a43-4b94-a2d0-7a25e4b19996")
 	)
 	(gr_line
 		(start 168.233099 40.9474)
@@ -819,7 +819,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "ff77ba47-80f2-4c9d-b344-823cd04da0d3")
+		(uuid "af2a8ee0-a084-4588-a109-65da0f03eec1")
 	)
 	(gr_line
 		(start 168.233099 58.2679)
@@ -829,7 +829,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "97acf7c3-f5dc-4bb5-9d16-87e118444ada")
+		(uuid "f10a4b0b-e13a-487c-9f48-faa9ec9571ed")
 	)
 	(gr_line
 		(start 168.285 32.1892)
@@ -839,7 +839,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "837ce4f6-fbef-42ab-91b6-6c1a80c4e810")
+		(uuid "85bc33eb-1d96-4615-a171-5e7ac755830f")
 	)
 	(gr_line
 		(start 168.725399 28.844499)
@@ -849,7 +849,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "0b291cb6-814f-4742-9c09-377c33526108")
+		(uuid "ccbd6895-9010-4664-9e4b-79926eabea5a")
 	)
 	(gr_line
 		(start 169.053 32.589)
@@ -859,7 +859,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "9fee2001-fc5f-4a3a-a98b-1cc98cb1ffc2")
+		(uuid "f9e85e1f-c12f-42ac-be11-ce5584717543")
 	)
 	(gr_line
 		(start 169.170599 40.406099)
@@ -869,7 +869,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "454b0274-ddc6-4ac4-af28-8eeae56743aa")
+		(uuid "ad898cc4-7a86-4b59-b5bc-3239c0d13572")
 	)
 	(gr_line
 		(start 169.170599 50.105599)
@@ -879,7 +879,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "5c96db6b-3dd8-4609-a0a0-15de76d5fb20")
+		(uuid "40923c87-8c4a-446d-898f-d93d5cb2546c")
 	)
 	(gr_line
 		(start 169.170599 57.7266)
@@ -889,7 +889,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "90c43a77-783c-4430-a865-ee843fff1c9e")
+		(uuid "ce615ffe-7464-4f8d-9fd7-9bee3dc6ed7a")
 	)
 	(gr_line
 		(start 169.170599 67.426099)
@@ -899,7 +899,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "85c76940-f9fe-470a-bdc5-eabad1a72b85")
+		(uuid "1f7afcef-deab-4786-a4c1-a576304a0d3c")
 	)
 	(gr_line
 		(start 169.170599 75.0471)
@@ -909,7 +909,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "654b7070-7198-420f-b74d-f466071c40ee")
+		(uuid "f1609a18-ce71-4d55-93cf-52db8fe2f4ec")
 	)
 	(gr_line
 		(start 169.170599 84.7466)
@@ -919,7 +919,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "9cb59f2b-5588-43ea-969b-bc2264fd6335")
+		(uuid "2e587e1a-6f43-4021-a513-0f8cfb84f240")
 	)
 	(gr_line
 		(start 169.4097 28.664099)
@@ -929,7 +929,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "652907ff-478c-48a2-8380-5fff50ac863b")
+		(uuid "77447b32-2914-497c-9fb6-69a3d0f17dbd")
 	)
 	(gr_line
 		(start 169.7449 32.6495)
@@ -939,7 +939,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "751538de-2f48-499e-adbd-02d7d9a2dfe8")
+		(uuid "0d63f849-3d0a-48da-b90d-67cd66494693")
 	)
 	(gr_line
 		(start 170.254599 28.777699)
@@ -949,7 +949,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "6a2f9214-4b7e-4041-ac7c-0d0d88ebc0b5")
+		(uuid "e891c1f2-d5a5-4bea-a7b9-97d1b1611e40")
 	)
 	(gr_line
 		(start 170.5706 32.3892)
@@ -959,7 +959,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "e49d9075-b1dc-4a0b-9707-4c2f7c6d6b13")
+		(uuid "9b05e05e-c100-4b43-8a3b-61bbe86bacc4")
 	)
 	(gr_line
 		(start 170.8562 29.125)
@@ -969,7 +969,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "32791249-3f32-4fde-855f-ddecb85baae5")
+		(uuid "ca3a8729-5dec-4239-b72b-320b7c0581f7")
 	)
 	(gr_line
 		(start 171.1027 31.9427)
@@ -979,7 +979,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "fe4a4585-dd17-4e12-969e-dfe0343c3cea")
+		(uuid "039a1e5d-ac84-438c-861f-3dc8ec74b0c1")
 	)
 	(gr_line
 		(start 171.3027 29.6571)
@@ -989,7 +989,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "a62900ef-4035-4f5a-947f-30b92ddbe642")
+		(uuid "f703623a-e378-45ea-baab-35f52752c64b")
 	)
 	(gr_line
 		(start 171.5025 31.1747)
@@ -999,7 +999,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "f490b87a-2154-4cc1-bf0b-152443505fe0")
+		(uuid "ac08c1f6-afb7-4c48-a8b9-0ef1bbe8d7ae")
 	)
 	(gr_line
 		(start 171.563 30.482799)
@@ -1009,7 +1009,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "57ee757d-10ea-450c-ab3e-ffb9cf26d5e2")
+		(uuid "0d91732c-e4b9-445a-a513-873bbf06e265")
 	)
 	(gr_line
 		(start 172.873 88.4425)
@@ -1019,7 +1019,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "15503be7-3654-4a6e-83a2-3bfafd7a05c3")
+		(uuid "bf1f077c-b764-4bf2-a1cd-cf007fcefeb1")
 	)
 	(gr_line
 		(start 172.892499 88.9001)
@@ -1029,7 +1029,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "c5001e49-da41-447b-90c8-a7d3288e10e0")
+		(uuid "8f2b7d43-13e8-4c7a-913c-eeaa78cb2306")
 	)
 	(gr_line
 		(start 172.9889 89.3477)
@@ -1039,7 +1039,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "77d13f31-d96c-41a7-a6c3-0545df8b9a7d")
+		(uuid "c07b6bd2-586f-429e-b05f-f9e3c002d32e")
 	)
 	(gr_line
 		(start 173.065299 87.5504)
@@ -1049,7 +1049,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "44265660-8e66-483c-8bb6-884a5d447cf0")
+		(uuid "18d90d57-7ae8-424b-9634-f66f01825c8a")
 	)
 	(gr_line
 		(start 173.1597 25.8726)
@@ -1059,7 +1059,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "7a7ab822-fb27-4a8d-a7f6-5f61d1f0b8ce")
+		(uuid "37b4975f-1124-409b-ab10-ded6561ed02b")
 	)
 	(gr_line
 		(start 173.3706 42.831)
@@ -1069,7 +1069,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "3b5a56cd-c276-40e4-baf1-230efa36f2d3")
+		(uuid "f19a5850-eb17-4b0c-83e3-b8c498cd229c")
 	)
 	(gr_line
 		(start 173.3706 47.6807)
@@ -1079,7 +1079,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "2b08462c-a111-475e-9e40-d5ea4095ffe7")
+		(uuid "f709823e-51b7-4754-a227-1f257c39556c")
 	)
 	(gr_line
 		(start 173.3706 60.1515)
@@ -1089,7 +1089,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "f951c030-6db1-4d67-83b2-20b5441aa912")
+		(uuid "602f40d6-00f3-4608-b088-6abed537226d")
 	)
 	(gr_line
 		(start 173.3706 65.0012)
@@ -1099,7 +1099,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "6e449a23-ecdd-4c39-9d35-c48637f76b2e")
+		(uuid "d6b74330-a089-4bc1-bdc3-1e394b7520c7")
 	)
 	(gr_line
 		(start 173.3706 77.472)
@@ -1109,7 +1109,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "3da5c07f-07c4-46a4-b87a-375dec6455be")
+		(uuid "67638e8a-d932-4121-a5f8-ab9591356d86")
 	)
 	(gr_line
 		(start 173.3706 82.3217)
@@ -1119,7 +1119,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "b64e6cb2-f3ea-428b-bf3e-836b9b5c3aa5")
+		(uuid "964e8ce6-08af-4bce-9db6-5759baa29d11")
 	)
 	(gr_line
 		(start 173.3998 90.1626)
@@ -1129,7 +1129,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "7ee814c8-ba14-444e-903a-133dc3df4d29")
+		(uuid "08a1efac-1fda-46be-bef1-57d82335e6f4")
 	)
 	(gr_line
 		(start 173.5438 86.7733)
@@ -1139,7 +1139,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "83ae441f-c3fc-4425-9f91-d344080e125c")
+		(uuid "051bbd05-a655-447c-8303-5b04d3db3e55")
 	)
 	(gr_line
 		(start 173.7024 26.6064)
@@ -1149,7 +1149,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "5933575c-8f68-46e0-8f66-34872bf2baa6")
+		(uuid "62659f8a-261a-4c20-b269-5a63259a3c4b")
 	)
 	(gr_line
 		(start 174.0587 26.8941)
@@ -1159,7 +1159,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "99dccd86-ba64-4929-a00a-e6ed6974d08e")
+		(uuid "7a4d5006-c5f6-473d-aee0-2945d5915747")
 	)
 	(gr_line
 		(start 174.2538 86.2)
@@ -1169,7 +1169,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "390cc758-92c3-4350-a630-fd642de02811")
+		(uuid "143cabc9-28cd-437a-9bf4-5e3f7280dd64")
 	)
 	(gr_line
 		(start 174.8903 27.269999)
@@ -1179,7 +1179,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "a3c76c17-7b0b-4836-a73f-5f2ba1cd0ddd")
+		(uuid "eeb18e2c-251c-4b70-a773-76af351fd8a3")
 	)
 	(gr_line
 		(start 175.1143 85.8959)
@@ -1189,7 +1189,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "04748938-73bb-4098-8493-93be1082eecf")
+		(uuid "8d93a459-dbe1-434f-a5dc-8582f5b06f01")
 	)
 	(gr_line
 		(start 175.7996 27.3474)
@@ -1199,7 +1199,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "12fd2df9-1421-4042-8bd1-322913fa52d2")
+		(uuid "a90113ee-9e77-4fc7-bcbd-b0f5fdcdc361")
 	)
 	(gr_line
 		(start 176.0269 85.8959)
@@ -1209,7 +1209,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "11c4dce4-f400-4ed0-a030-4189ceac4223")
+		(uuid "95251fbd-fbe4-4a11-82e4-e76a1bc6876c")
 	)
 	(gr_line
 		(start 176.2509 27.269999)
@@ -1219,7 +1219,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "02ce5574-bb3c-48dd-aa62-9532438fae2a")
+		(uuid "0ea0a7e7-92fa-4006-8dfe-7ce5f9205226")
 	)
 	(gr_line
 		(start 176.4701 86.0113)
@@ -1229,7 +1229,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "6f9448dc-3812-4899-afc8-83aa8f51042e")
+		(uuid "fa68d009-9af7-4a63-b4ae-29097772d90d")
 	)
 	(gr_line
 		(start 177.082499 26.8941)
@@ -1239,7 +1239,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "b632a5a5-3bf2-42ff-bf04-f7d7fc208a57")
+		(uuid "c9f48380-5591-40bd-914d-36c0b47981f7")
 	)
 	(gr_line
 		(start 177.2668 86.4564)
@@ -1249,7 +1249,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "633a2171-3e3d-4e40-8170-9bcbdfa407a4")
+		(uuid "f3066efc-f2b1-4dcf-826e-e6dbbd6ede61")
 	)
 	(gr_line
 		(start 177.5974 86.7733)
@@ -1259,7 +1259,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "214208ce-cb8a-41aa-b44e-7e22d1e86066")
+		(uuid "a8f2c5ae-7253-457f-8eb0-cc154de07beb")
 	)
 	(gr_line
 		(start 177.7414 26.2626)
@@ -1269,7 +1269,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "feca3000-1fcb-445d-a9c1-1b7db339ed0d")
+		(uuid "e3f974b1-7b58-4491-ba8d-cd8fb70de8c5")
 	)
 	(gr_line
 		(start 178.0759 87.5504)
@@ -1279,7 +1279,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "cd8cbeb4-8be7-4eb5-87d8-1b5c5707dc98")
+		(uuid "da60c0ba-a19f-4570-abb3-96229eb5df5d")
 	)
 	(gr_line
 		(start 178.1523 25.447699)
@@ -1289,7 +1289,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "55515674-4d27-4ea8-81d4-6f4b290be1e2")
+		(uuid "f9ba7f88-ff7f-455e-b25f-10817f322fa3")
 	)
 	(gr_line
 		(start 178.1523 89.3477)
@@ -1299,7 +1299,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "434aa77c-50d7-49b1-bb32-a719d47977d8")
+		(uuid "f847071b-63e1-4cb2-8f91-5d1dbaf1ae51")
 	)
 	(gr_line
 		(start 178.268199 88.4425)
@@ -1309,7 +1309,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "512da30a-5622-4e29-8730-8f02a1cbe799")
+		(uuid "20bca687-dde9-43b3-b22f-c883a9dae430")
 	)
 	(gr_line
 		(start 179.3748 25.137)
@@ -1319,7 +1319,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "9446491e-08d1-4af4-ae03-ee736514eb25")
+		(uuid "3bf42ca4-bed7-4cd2-aa3e-dde14ec88e25")
 	)
 	(gr_line
 		(start 131.170599 45.0571)
@@ -1329,7 +1329,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "b52a83a9-5938-41f5-a251-7c52e79a25dd")
+		(uuid "6d6f392a-d2ce-4164-b724-aca063ac2d28")
 	)
 	(gr_arc
 		(start 131.170599 45.0571)
@@ -1340,7 +1340,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "94a47a89-f7d4-4120-9c1d-352f58ab7682")
+		(uuid "df93cc15-2548-4aa7-b28e-544d35672c6a")
 	)
 	(gr_arc
 		(start 132.170599 71.0571)
@@ -1351,7 +1351,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "44242795-7863-4b47-bfd5-e4aa59689cda")
+		(uuid "c2706b77-2322-4b8b-b46d-49d52feea3e6")
 	)
 	(gr_line
 		(start 132.170599 71.0571)
@@ -1361,7 +1361,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "0693d0e3-4138-4793-8a96-3ec70f24f2aa")
+		(uuid "20bf3a1c-b6b2-4951-a985-1e842b0b9d64")
 	)
 	(gr_line
 		(start 166.170599 44.0571)
@@ -1371,7 +1371,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "b070e3b6-8ff2-4bcd-a9f5-dd9f13d6b03a")
+		(uuid "0549459b-2980-4936-a991-099577a50ad3")
 	)
 	(gr_arc
 		(start 166.170599 44.0571)
@@ -1382,7 +1382,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "b3194f59-7bd1-47c2-a36d-fd891236f069")
+		(uuid "1c0fe0ef-bb02-43c9-89a4-ba526ab73c40")
 	)
 	(gr_arc
 		(start 167.170599 70.0571)
@@ -1393,7 +1393,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "ff72c9a3-2f6b-4970-8c93-f107e820a71a")
+		(uuid "cfe6a22b-2f36-4a0f-9464-2f88fa4d508e")
 	)
 	(gr_line
 		(start 167.170599 70.0571)
@@ -1403,12 +1403,12 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "e53a238c-ec77-41bb-8eaa-d811cc020a91")
+		(uuid "a61ec6fb-1011-455a-a55a-e0c80b833ba7")
 	)
 	(gr_text "UP mark"
 		(at 149.170599 41.3071 0)
 		(layer "Dwgs.User")
-		(uuid "35953f74-2b96-4016-aa82-56e4eee5952c")
+		(uuid "8f51d68e-f01a-4d3c-9f57-a2d3923bbdc5")
 		(effects
 			(font
 				(size 1.5 1.5)
@@ -1419,7 +1419,7 @@
 	(gr_text "AHRS mark"
 		(at 149.170599 73.8071 0)
 		(layer "Dwgs.User")
-		(uuid "3c3b6f1a-41df-4a42-96cd-e88c795d9780")
+		(uuid "fb0f24f8-75ee-48c2-8eb2-6a5143af4fe5")
 		(effects
 			(font
 				(size 1.5 1.5)
@@ -1427,10 +1427,10 @@
 			)
 		)
 	)
-	(gr_text "Seen from behind, the component side; up is up on the instrument, as the arrow on the plane.\nOutline = the AHRS plane between its engraved marks, 1 mm inside its sides: a 25.4 mm breakout fits\ntoo.\nNo mounting holes: glue the board flat with an epoxy rated above 100 °C, edges square to the arrow.\nParts up to 53 mm tall clear the rear cover and the 5 V converter above the plane.\nWire it to the Pi GPIO, I2C bus 1: 3.3 V pin 1, SDA pin 3, SCL pin 5, GND pin 6. The RB software\nfinds ICM-20948 and MPU-9250 family IMUs at 0x68 and BMP280/388/390 baros at 0x76 or 0x77.\nThe plane is parallel to the panel; set the sensor orientation in the AHRS calibration of the RB\nsoftware.\nDwgs.User shows the carrier cut 0.5 mm in front of its back face, round the AHRS plane."
+	(gr_text "Seen from behind, the component side; up is up on the instrument, as the arrow on the plane.\nOutline = the AHRS plane between its engraved marks, 1 mm inside its sides: a 25.4 mm breakout fits\ntoo.\nNo mounting holes: glue the board flat with an epoxy rated above 100 °C, edges square to the arrow.\nParts up to 16 mm tall clear the rear cover and the T-Beam above the plane.\nWire it to the Pi GPIO, I2C bus 1: 3.3 V pin 1, SDA pin 3, SCL pin 5, GND pin 6. The RB software\nfinds ICM-20948 and MPU-9250 family IMUs at 0x68 and BMP280/388/390 baros at 0x76 or 0x77.\nThe plane is parallel to the panel; set the sensor orientation in the AHRS calibration of the RB\nsoftware.\nDwgs.User shows the carrier cut 0.5 mm in front of its back face, round the AHRS plane."
 		(at 117.4294 98.1626 0)
 		(layer "Cmts.User")
-		(uuid "df8490da-af23-432c-b14c-85f591407648")
+		(uuid "1890cf7c-4c42-467e-860f-c36bb57f9594")
 		(effects
 			(font
 				(size 1.6 1.6)

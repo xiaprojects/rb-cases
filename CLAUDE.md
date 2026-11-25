@@ -220,6 +220,9 @@ both indexes, every file and image referenced from its design README, every
   on its PCIe ribbon and USB-C, which its STEP model omits. That needs `dtparam=pciex1`, and
   the stack stands component faces to the front (`STACK` in the layouts mirrors `pi_xz`).
   The list of USB devices is 11 for 8 ports: a four-port hub, no spare.
+- RB-01 GlassCockpit 7" (`glasscockpit-7-keypad`, concept): the 70H sits off centre, high in
+  the body (`POCKET_AT`, every display coordinate moved by `_DZ7`), so the keys and knob fit
+  inside the body under it, the switch board on the carrier front (`KEYPAD` `IN_BODY`).
 - Round RB-01 display: Wisecoco 2.8" with an HDMI driver board, 48 x 48 mm, holes 42 x 44.9
   mm, measured on the RB01.05 sled; sockets from `../www.rbavionics.com/js/rb-01-3d.js`,
   which also has the sizes of the converter, hub, sticks and GPS. Its flex is 18 mm wide:

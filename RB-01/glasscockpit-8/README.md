@@ -284,7 +284,7 @@ A KiCad project as the starting point for your own electronics.
 - Seen from behind, the component side; up is up on the instrument, as the arrow on the plane.
 - Outline = the AHRS plane between its engraved marks, 1 mm inside its sides: a 25.4 mm breakout fits too.
 - No mounting holes: glue the board flat with an epoxy rated above 100 °C, edges square to the arrow.
-- Parts up to 53 mm tall clear the rear cover and the 5 V converter above the plane.
+- Parts up to 16 mm tall clear the rear cover and the T-Beam above the plane.
 - Wire it to the Pi GPIO, I2C bus 1: 3.3 V pin 1, SDA pin 3, SCL pin 5, GND pin 6. The RB software finds ICM-20948 and MPU-9250 family IMUs at 0x68 and BMP280/388/390 baros at 0x76 or 0x77.
 - The plane is parallel to the panel; set the sensor orientation in the AHRS calibration of the RB software.
 - Dwgs.User shows the carrier cut 0.5 mm in front of its back face, round the AHRS plane.

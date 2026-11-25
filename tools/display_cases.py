@@ -1,6 +1,6 @@
-"""Generate the printed display cases with FreeCAD: the RB-06 cases and the
-rectangular RB-02 case (bezel, honeycomb carrier, rear cover) and the round RB-02
-instrument (shell and cap).
+"""Generate the printed display cases with FreeCAD: the RB-06 cases, the rectangular
+RB-02 case and the RB-01 GlassCockpit (bezel, honeycomb carrier, rear cover), the
+round RB-02 instrument and the GlassCockpit remote display (shell and cap).
 
 Run from the repo root:
 
@@ -14,7 +14,8 @@ reference volumes for the display, the Pi and an AHRS board; a DXF of the panel
 cut-out; PNG views; and the generated parts block of README.md.
 
 The script stops if a part touches the display, the Pi, an AHRS board or the
-room their plugs need.
+room their plugs need. In a GlassCockpit case it also stops if two of the boards,
+plugs and devices inside the rear cover need the same room.
 """
 import math
 import os
@@ -27,11 +28,11 @@ import Part
 
 sys.path.insert(0, os.path.join(os.getcwd(), "tools"))  # run from the repo root
 import display_case_layouts as D  # noqa: E402
+from freecad_render import render  # noqa: E402
 
 V = App.Vector
 ONLY = os.environ.get("RB_ONLY", "")
 FONT = "/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Bold.ttf"
-LABEL_FONT = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 ENGRAVE = 0.6           # label depth on the rear cover
 DENSITY = 1.20          # g/cm3, polycarbonate, for the masses in the README
 G = 9.81
@@ -136,7 +137,7 @@ def slot(w, h, cx, cz):
 
 def hole_size(spec):
     """Width and height of a back hole."""
-    return (spec[1], spec[1]) if spec[0] == "circle" else (spec[1], spec[2])
+    return (spec[1], spec[1]) if spec[0] in ("circle", "bulk") else (spec[1], spec[2])
 
 
 # a face looking back (+y), read from behind: drawing x goes to -x, drawing y to +z
@@ -174,15 +175,96 @@ def bezel(L):
     body = chamfered_prism(bw, bh, br, 1.0, 0, L.FLANGE_T, -1)
     body = body.fuse(prism(centred(*L.BODY), 0, L.Y_CARRIER))  # the skirt round the glass
     ww, wh, wr = L.WINDOW
-    cutters = [prism(centred(*L.POCKET), L.FRONT, L.Y_CARRIER + 1),
+    cutters = [prism(centred(*L.POCKET, *L.POCKET_AT), L.FRONT, L.Y_CARRIER + 1),
                moved(chamfered_prism(ww, wh, wr, L.WINDOW_CHAMFER, -0.01, L.FRONT + 1, 1), L.VIEW_AT[0], 0,
                      L.VIEW_AT[1])]
     hole, sink = L.PANEL_HOLE
     for x, z in L.PANEL_SCREWS:
-        cutters += [cyl(x, z, hole, -1, L.FLANGE_T + 1), cone(x, z, sink + 0.02, hole, -0.01, (sink - hole) / 2)]
+        front = -L.KEYPAD["LEDGE"] if L.KEYPAD and z < L.KEYPAD["TOP"] else 0.0   # a screw in the keypad strip
+        cutters += [cyl(x, z, hole, front - 1, L.FLANGE_T + 1),
+                    cone(x, z, sink + 0.02, hole, front - 0.01, front + (sink - hole) / 2)]
     d, depth = L.INSERT_M3
     cutters += [cyl(x, z, d, L.Y_CARRIER - depth, L.Y_CARRIER + 1) for x, z in L.CARRIER_SCREWS]
+    if L.KEYPAD:
+        strip, strip_cut = keypad_strip(L)
+        body = body.fuse(strip)
+        cutters += strip_cut
     return body.cut(Part.makeCompound(cutters + side_boxes(L))).removeSplitter()
+
+
+# ---------------------------------------------------------------- keypad strip (concept)
+def keypad_strip(L):
+    """The strip under the display: a ledge across the bezel, from its top edge to the new bottom,
+    with a pocket for the switch board, holes for the keys and the knob. The pocket is open
+    towards the panel, or with IN_BODY it lies inside the bezel skirt, open towards the carrier."""
+    k = L.KEYPAD
+    bw = L.BEZEL[0]
+    h = k["TOP"] - L.KP_BOTTOM
+    zc = (k["TOP"] + L.KP_BOTTOM) / 2
+    strip = moved(chamfered_prism(bw, h, 8.0, 1.5, -k["LEDGE"], L.FLANGE_T, -1), 0, 0, zc)
+    x0, x1, z0, z1 = k["POCKET"]
+    cut = [box(x0, x1, -k["LEDGE"] + k["WALL"], keypad_back(L) + 1, z0, z1)]
+    w, ht, r = k["KEY_CAP"]
+    p = k["KEY_PLAY"]
+    cut += [prism(centred(w + 2 * p, ht + 2 * p, r + p, x, k["KEY_Z"]), -k["LEDGE"] - 1, L.FLANGE_T)
+            for _, x in k["KEYS"]]
+    cut.append(cyl(*k["KNOB"], k["BUSHING"][2], -k["LEDGE"] - 1, L.FLANGE_T))
+    return strip, cut
+
+
+def keypad_back(L):
+    """Where the back of the switch board lies: on the panel, or on the carrier front."""
+    return L.Y_CARRIER if L.KEYPAD.get("IN_BODY") else L.FLANGE_T
+
+
+def keypad_model(L):
+    """Reference parts of the keypad: switch board, switches, key caps, encoder and knob."""
+    if not L.KEYPAD:
+        return {}
+    k = L.KEYPAD
+    x0, x1, z0, z1 = k["POCKET"]
+    back = keypad_back(L)                               # the board lies against the panel or the carrier
+    top = back - k["BOARD_T"]                           # its component face, towards the pilot
+    out = {"keypad board": box(x0 + 0.5, x1 - 0.5, top, back, z0 + 0.5, z1 - 0.5)}
+    sw, sh, body, act, act_d = k["SWITCH"]
+    w, ht, r = k["KEY_CAP"]
+    for name, x in k["KEYS"]:
+        z = k["KEY_Z"]
+        out[f"switch {name}"] = prism(centred(sw, sh, 0, x, z), top - body, top)
+        out[f"actuator {name}"] = cyl(x, z, act_d, top - body - act, top - body)
+        out[f"key {name}"] = prism(centred(w, ht, r, x, z), -k["LEDGE"] - 3.0, top - body - act - 0.1)
+    kx, kz = k["KNOB"]
+    ew, eh, eheight = k["ENCODER"]
+    bd, blen, _ = k["BUSHING"]
+    sd, slen = k["SHAFT"]
+    kd, kh = k["KNOB_CAP"]
+    out["encoder"] = prism(centred(ew, eh, 0, kx, kz), top - eheight, top)
+    out["encoder bushing"] = cyl(kx, kz, bd, top - eheight - blen, top - eheight)
+    out["encoder shaft"] = cyl(kx, kz, sd, top - eheight - blen - slen, top - eheight - blen)
+    out["knob"] = cyl(kx, kz, kd, -k["LEDGE"] - 4.0 - kh, -k["LEDGE"] - 4.0)
+    return out
+
+
+def keypad_outline(L):
+    """The bezel with its strip, seen from the front: the outline layer of the cut-out drawing."""
+    bw, bh, br = L.BEZEL
+    return rrect(-bw / 2, bw / 2, L.KP_BOTTOM, bh / 2, br)
+
+
+def keypad_views(L, parts, disp):
+    """The strip from the front with each key's function, and the unit at an angle, for the film."""
+    images = os.path.join(L.ROOT, "images")
+    k = L.KEYPAD
+    kp = keypad_model(L)
+    items = [(parts["Bezel"], colour("Bezel")), (disp["glass"], colour("glass"))]
+    items += [(s, colour("key" if n.startswith("key") else "knob" if n == "knob" else n)) for n, s in kp.items()
+              if n.startswith("key ") or n == "knob"]
+    below = k["KEY_Z"] - k["KEY_CAP"][1] / 2 - 6.0       # under the keys, inside the strip
+    lab = [(name, V(x, -k["LEDGE"] - 4, below)) for name, x in k["KEYS"]]
+    lab.append(("PREV · TAP · NEXT", V(k["KNOB"][0] - 6.0, -k["LEDGE"] - 4, k.get("LABEL_Z", L.KP_BOTTOM + 7.0))))
+    render(items, os.path.join(images, "keypad-front.png"), 0, 0, width=1600, labels=lab)
+    whole = [(parts[n], colour(n)) for n in parts] + items[1:]
+    render(whole, os.path.join(images, "keypad-angle.png"), -28, 16, width=1600)
 
 
 def carrier_openings(L):
@@ -244,7 +326,9 @@ def rib_keepouts(L):
     """Where the rear cover ribs would hit the Pi, the display, a plug or a cable: x0, x1, z0, z1."""
     out = []
     reach = L.Y_PLATE - L.RIB_H - 1.0
-    if L.PI_AT:
+    if L.STACK:
+        out += [(x0 - 1, x1 + 1, z0 - 1, z1 + 1) for x0, x1, z0, z1, _, y1 in stack_boxes(L).values() if y1 > reach]
+    elif L.PI_AT:
         for u0, u1, v0, v1, h in list(D.PI_PARTS.values()) + list(L.PI_PLUGS.values()):
             if L.Y_PI_TOP + h > reach:
                 x0, x1, z0, z1 = L.pi_rect(u0, u1, v0, v1)
@@ -255,7 +339,10 @@ def rib_keepouts(L):
     tw, th, sp = L.TIE
     for label, x, z, spec in L.BACK_HOLES:
         w, h = hole_size(spec)
-        if not cable_hole(spec):  # SMA bulkhead: room for the nut and a spanner
+        if spec[0] == "dsub":  # a connector with two screws: its flange goes on the inside of the plate
+            half = spec[3] / 2 + 4
+            out.append((x - half, x + half, z - h / 2 - 2, z + h / 2 + 2))
+        elif not cable_hole(spec):  # SMA bulkhead: room for the nut and a spanner
             r = w / 2 + 6
             out.append((x - r, x + r, z - r, z + r))
         else:  # cable: from the hole up along the plate to its tie-wrap
@@ -267,17 +354,19 @@ def rib_keepouts(L):
 
 
 def cable_hole(spec):
-    """Cable holes get a tie-wrap pair; the small round ones are for SMA bulkheads."""
-    return spec[0] == "slot" or spec[1] > 8
+    """Cable holes get a tie-wrap pair; the small round ones are for SMA bulkheads, and
+    "bulk" and "dsub" holes for connectors that hold themselves."""
+    return spec[0] == "slot" or (spec[0] == "circle" and spec[1] > 8)
 
 
 def vent_cells(L):
     if not L.PI_AT:
         return []
-    x0, x1, z0, z1 = L.pi_rect(*D.PI_FAN)
+    areas = L.VENTS or [L.pi_rect(*D.PI_FAN)]
     posts = [L.pi_xz(u, v) for u, v in D.PI_HOLES]
     return [(cx, cz) for cx, cz in hex_grid(L.CELL_COVER, L.BODY[0], L.BODY[1])
-            if x0 <= cx <= x1 and z0 <= cz <= z1 and all(math.hypot(cx - px, cz - pz) > 10 for px, pz in posts)]
+            if any(x0 <= cx <= x1 and z0 <= cz <= z1 for x0, x1, z0, z1 in areas)
+            and all(math.hypot(cx - px, cz - pz) > 10 for px, pz in posts)]
 
 
 def rear_cover(L):
@@ -289,10 +378,11 @@ def rear_cover(L):
     cells = [hexagon(cx, cz, L.CELL_COVER - L.RIB) for cx, cz in hex_grid(L.CELL_COVER, bw, bh)]
     net = inner.cut(Part.makeCompound(cells)).cut(union([rrect(*k) for k in rib_keepouts(L)]))
     adds = [prism(net, L.Y_PLATE - L.RIB_H, L.Y_PLATE + 0.01)]
+    stand = L.Y_HAT if L.STACK else L.Y_PI_TOP if L.PI_AT else None
     if L.PI_AT:
         for u, v in D.PI_HOLES:  # Pi standoffs, flared into the plate
             x, z = L.pi_xz(u, v)
-            adds += [cyl(x, z, L.STANDOFF, L.Y_PI_TOP, L.Y_PLATE + 0.01),
+            adds += [cyl(x, z, L.STANDOFF, stand, L.Y_PLATE + 0.01),
                      cone(x, z, L.STANDOFF, L.STANDOFF + 4.0, L.Y_PLATE - 2.0, L.Y_PLATE + 0.01)]
     col, bore, cap = L.COLUMN
     for x, z in L.COVER_SCREWS:  # screw columns, tied to both walls
@@ -308,21 +398,26 @@ def rear_cover(L):
         d, depth = L.INSERT_M25
         for u, v in D.PI_HOLES:
             x, z = L.pi_xz(u, v)
-            cutters.append(cyl(x, z, d, L.Y_PI_TOP - 1, L.Y_PI_TOP + depth))
+            cutters.append(cyl(x, z, d, stand - 1, stand + depth))
     for x, z in L.COVER_SCREWS:
         cutters += [cyl(x, z, bore, y0 + cap, L.Y_BACK + 1), cyl(x, z, L.CLEAR_M3, y0 - 1, y0 + cap + 1)]
     plate = (L.Y_PLATE - 0.5, L.Y_BACK + 1)
     tw, th, sp = L.TIE
     for label, x, z, spec in L.BACK_HOLES:
-        if spec[0] == "circle":
+        if spec[0] in ("circle", "bulk"):
             cutters.append(cyl(x, z, spec[1], *plate))
         else:
             cutters.append(prism(slot(spec[1], spec[2], x, z), *plate))
+        if spec[0] == "dsub":
+            cutters += [cyl(x + s * spec[3] / 2, z, 3.2, *plate) for s in (-1, 1)]
         if cable_hole(spec):
             cutters += [prism(centred(tw, th, 0, x + s * sp / 2, z + 12), *plate) for s in (-1, 1)]
         cutters.append(engrave(text2d(label, 4.6), x, z - 11, L.Y_BACK, ENGRAVE))
     for x, z, s in L.CONVERTER_TIES:
         cutters += [prism(centred(tw, th, 0, x + k * s / 2, z), *plate) for k in (-1, 1)]
+    for d, z, s in L.WALL_TIES:  # through the left wall, the strap round the device along y
+        cutters += [box(-bw / 2 - 1, -bw / 2 + w + 1, L.Y_PLATE - d + k * s / 2 - tw / 2,
+                        L.Y_PLATE - d + k * s / 2 + tw / 2, z - th / 2, z + th / 2) for k in (-1, 1)]
     lx, lz = L.LABEL_AT or (0, bh / 2 - 12)
     cutters.append(engrave(text2d(L.LABEL, 6.0), lx, lz, L.Y_BACK, ENGRAVE))
     vents = vent_cells(L)
@@ -381,15 +476,22 @@ def display_plugs(L):
     return out
 
 
+def pi_span(L, h0, h1):
+    """Depths of a range of heights above the Pi's component face, which looks back or, in a stack, to the front."""
+    a, b = [L.Y_PI_TOP + (-h if L.STACK else h) for h in (h0, h1)]
+    return min(a, b), max(a, b)
+
+
 def pi_model(L):
     if not L.PI_AT:
         return {}
     outline = L.pi_rect(0, D.PI[0], 0, D.PI[1])
-    pieces = {"Pi board": prism(rrect(*outline, 3.0), L.Y_PI, L.Y_PI_TOP),
-              "Pi underside": prism(rrect(*outline, 3.0), L.Y_PI - D.PI_BELOW, L.Y_PI)}
+    y0, y1 = pi_span(L, -1.6, 0.0)
+    pieces = {"Pi board": prism(rrect(*outline, 3.0), y0, y1),
+              "Pi underside": prism(rrect(*outline, 3.0), *pi_span(L, -1.6 - D.PI_BELOW, -1.6))}
     for name, (u0, u1, v0, v1, h) in D.PI_PARTS.items():
-        pieces[name] = prism(rrect(*L.pi_rect(u0, u1, v0, v1)), L.Y_PI_TOP, L.Y_PI_TOP + h)
-    holes = [cyl(*L.pi_xz(u, v), 2.7, L.Y_PI - 1, L.Y_PI_TOP + 1) for u, v in D.PI_HOLES]
+        pieces[name] = prism(rrect(*L.pi_rect(u0, u1, v0, v1)), *pi_span(L, 0.0, h))
+    holes = [cyl(*L.pi_xz(u, v), 2.7, y0 - 1, y1 + 1) for u, v in D.PI_HOLES]
     pieces["Pi board"] = pieces["Pi board"].cut(Part.makeCompound(holes))
     return pieces
 
@@ -397,14 +499,83 @@ def pi_model(L):
 def pi_plugs(L):
     out = {}
     if L.PI_AT:
-        out = {name: prism(rrect(*L.pi_rect(u0, u1, v0, v1)), L.Y_PI_TOP, L.Y_PI_TOP + h)
+        out = {name: prism(rrect(*L.pi_rect(u0, u1, v0, v1)), *pi_span(L, 0.0, h))
                for name, (u0, u1, v0, v1, h) in L.PI_PLUGS.items()}
+    return {**out, **rooms(L)}
+
+
+def rooms(L):
+    """The devices that rest on the rear cover."""
+    out = {}
     if L.CONVERTER:
         x0, x1, z0, z1, h = L.CONVERTER
         out["5 V converter room"] = prism(rrect(x0, x1, z0, z1), L.Y_PLATE - L.RIB_H - h, L.Y_PLATE - L.RIB_H)
     for name, (x0, x1, z0, z1, h) in L.ROOMS.items():
         out[name] = prism(rrect(x0, x1, z0, z1), L.Y_PLATE - L.RIB_H - h, L.Y_PLATE - L.RIB_H)
+    wall = -L.BODY[0] / 2 + L.WALL
+    for name, (d0, d1, z0, z1, h) in L.WALL_ROOMS.items():
+        out[name] = box(wall, wall + h, L.Y_PLATE - d1, L.Y_PLATE - d0, z0, z1)
+    for name, (x0, x1, z0, z1, h) in L.CARRIER_ROOMS.items():
+        out[name] = prism(rrect(x0, x1, z0, z1), L.Y_CARRIER_BACK, L.Y_CARRIER_BACK + h)
     return out
+
+
+# ---------------------------------------------------------------- the boards stacked with the Pi
+def hat_box(L, u0, u1, v0, v1, h0, h1):
+    """A box on the USB HAT as x0, x1, z0, z1, y0, y1; heights above its top face, towards the front."""
+    return (*L.pi_rect(u0, u1, v0, v1), L.Y_HAT_TOP - h1, L.Y_HAT_TOP - h0)
+
+
+def stack_boxes(L):
+    """The parts of the USB HAT and the EMS HAT as boxes: name -> x0, x1, z0, z1, y0, y1."""
+    out = {name: hat_box(L, *b) for name, b in D.USB_HAT_PARTS.items()}
+    w, h = D.USB_HAT
+    out["USB HAT"] = hat_box(L, 0, w, -0.5, h - 0.5, -1.6, 0.0)
+    w, h = D.EMS_HAT
+    out["EMS HAT"] = (*L.pi_rect(0, w, -0.5, h - 0.5), L.Y_EMS, L.Y_EMS_BACK)
+    out["EGT plate"] = (*L.pi_rect(w, D.EMS_PLATE_TO, -0.5, h - 0.5), L.Y_EMS, L.Y_EMS_BACK)
+    out["EMS HAT parts"] = (*L.pi_rect(0, D.EMS_PLATE_TO, -0.5, h - 0.5), L.Y_EMS - L.STACK["EMS_ROOM"], L.Y_EMS)
+    return out
+
+
+def stack_model(L):
+    """The USB HAT with its opening, the EMS HAT and the spacers between them."""
+    if not L.STACK:
+        return {}
+    boxes = stack_boxes(L)
+    pieces = {k: box(x0, x1, y0, y1, z0, z1) for k, (x0, x1, z0, z1, y0, y1) in boxes.items()}
+    wx0, wx1, wz0, wz1 = L.pi_rect(*D.USB_HAT_WINDOW)
+    pieces["USB HAT"] = pieces["USB HAT"].cut(box(wx0, wx1, L.Y_HAT_TOP - 1, L.Y_HAT + 1, wz0, wz1))
+    for i, (u, v) in enumerate(D.PI_HOLES):
+        x, z = L.pi_xz(u, v)
+        pieces[f"spacer {i + 1}, USB HAT to Pi"] = cyl(x, z, 5.0, L.Y_PI, L.Y_HAT_TOP)
+        pieces[f"spacer {i + 1}, Pi to EMS HAT"] = cyl(x, z, 5.0, L.Y_EMS_BACK, L.Y_PI_TOP)
+    return pieces
+
+
+def stack_plugs(L):
+    if not L.STACK:
+        return {}
+    out = {}
+    for name, r in D.USB_HAT_PLUGS.items():
+        x0, x1, z0, z1, y0, y1 = hat_box(L, *r)
+        out[name] = box(x0, x1, y0, y1, z0, z1)
+    return out
+
+
+def check_layout(boards, room):
+    """Boards, plugs and devices inside the rear cover must not need the same room."""
+    problems = []
+    names = list(room)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if room[a].BoundBox.intersect(room[b].BoundBox) and room[a].common(room[b]).Volume > 1.0:
+                problems.append(f"{a} and {b}")
+        for b, s in boards.items():
+            if room[a].BoundBox.intersect(s.BoundBox) and room[a].common(s).Volume > 1.0:
+                problems.append(f"{a} and the {b}")
+    if problems:
+        fail("these need the same room: " + "; ".join(problems))
 
 
 def ahrs_model(L):
@@ -422,6 +593,8 @@ def check(parts, refs):
     problems = []
     for pn, ps in parts.items():
         for rn, rs in refs.items():
+            if not ps.BoundBox.intersect(rs.BoundBox):
+                continue
             v = ps.common(rs).Volume
             if v > 0.05:
                 problems.append(f"{pn} and the {rn} overlap ({v:.1f} mm3)")
@@ -469,93 +642,6 @@ def write_dxf(path, cut, screws, hole, outline, outline_layer="BEZEL"):
         f.write("\n".join(out) + "\n")
 
 
-def render(items, path, az, el, width=1400, labels=()):
-    """Shaded orthographic view with outlines, drawn with a z-buffer: items are (shape, rgb),
-    labels (text, 3-D point). az 0 looks from the front, 90 from the right; el from above."""
-    import numpy as np
-    from PIL import Image, ImageDraw, ImageFont
-
-    a, e = math.radians(az), math.radians(el)
-    d = np.array([math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)])  # towards the camera
-    rgt = np.cross(-d, [0.0, 0.0, 1.0])
-    rgt /= np.linalg.norm(rgt)
-    up = np.cross(rgt, -d)
-    light = 0.6 * d + 0.7 * up - 0.3 * rgt
-    light /= np.linalg.norm(light)
-    tris, cols = [], []
-    for shape, rgb in items:
-        mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.15, AngularDeflection=math.radians(20))
-        pts, fac = mesh.Topology
-        p = np.array([[q.x, q.y, q.z] for q in pts])
-        tris.append(p[np.array(fac, dtype=int)])
-        cols.append(np.tile(np.array(rgb, float), (len(fac), 1)))
-    t, c = np.concatenate(tris), np.concatenate(cols)
-    n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
-    ln = np.linalg.norm(n, axis=1)
-    ok = ln > 1e-12
-    t, c, n = t[ok], c[ok], n[ok] / ln[ok, None]
-    front = n @ d > 0
-    t, c, n = t[front], c[front], n[front]
-    c = c * (0.42 + 0.58 * np.clip(n @ light, 0, 1))[:, None]
-    sx, sy, sz = t @ rgt, t @ up, t @ d
-    ss = 2  # supersampling
-    x0, x1, y0, y1 = sx.min(), sx.max(), sy.min(), sy.max()
-    m = 0.03 * (x1 - x0)
-    k = width * ss / (x1 - x0 + 2 * m)
-    W, H = int(width * ss), int((y1 - y0 + 2 * m) * k)
-    px, py = (sx - x0 + m) * k, (y1 + m - sy) * k
-    zbuf = np.full((H, W), -np.inf)
-    img = np.full((H, W, 3), 255.0)
-    nbuf = np.zeros((H, W, 3))
-    for i in range(len(px)):
-        xa, xb, xc = px[i]
-        ya, yb, yc = py[i]
-        ix0, ix1 = max(int(min(xa, xb, xc)), 0), min(int(max(xa, xb, xc)) + 1, W - 1)
-        iy0, iy1 = max(int(min(ya, yb, yc)), 0), min(int(max(ya, yb, yc)) + 1, H - 1)
-        if ix1 < ix0 or iy1 < iy0:
-            continue
-        area = (xb - xa) * (yc - ya) - (xc - xa) * (yb - ya)
-        if abs(area) < 1e-9:
-            continue
-        gx, gy = np.meshgrid(np.arange(ix0, ix1 + 1) + 0.5, np.arange(iy0, iy1 + 1) + 0.5)
-        w0 = ((xb - gx) * (yc - gy) - (xc - gx) * (yb - gy)) / area
-        w1 = ((xc - gx) * (ya - gy) - (xa - gx) * (yc - gy)) / area
-        w2 = 1 - w0 - w1
-        inside = (w0 >= -1e-6) & (w1 >= -1e-6) & (w2 >= -1e-6)
-        if not inside.any():
-            continue
-        z = w0 * sz[i, 0] + w1 * sz[i, 1] + w2 * sz[i, 2]
-        zs = zbuf[iy0:iy1 + 1, ix0:ix1 + 1]
-        hit = inside & (z > zs)
-        zs[hit] = z[hit]
-        img[iy0:iy1 + 1, ix0:ix1 + 1][hit] = c[i]
-        nbuf[iy0:iy1 + 1, ix0:ix1 + 1][hit] = n[i]
-    # outlines: silhouettes, creases, and depth steps found by the second difference
-    # of depth, which stays near zero across a sloping face
-    bg = ~np.isfinite(zbuf)
-    zf = np.where(bg, -1e6, zbuf)
-    edge = np.zeros((H, W), bool)
-    for dy, dx in ((0, 1), (1, 0)):
-        a_, b_ = (slice(0, H - dy), slice(0, W - dx)), (slice(dy, H), slice(dx, W))
-        crease = ((nbuf[a_] * nbuf[b_]).sum(axis=2) < 0.82) | (bg[a_] != bg[b_])
-        edge[a_] |= crease & ~bg[a_]
-        edge[b_] |= crease & ~bg[b_]
-        c_ = (slice(2 * dy, H), slice(2 * dx, W))
-        a2 = (slice(0, H - 2 * dy), slice(0, W - 2 * dx))
-        m2 = (slice(dy, H - dy), slice(dx, W - dx))
-        edge[m2] |= (np.abs(zf[a2] - 2 * zf[m2] + zf[c_]) > 0.3) & ~bg[m2]
-    img[edge] *= 0.3
-    im = Image.fromarray(img.clip(0, 255).astype("uint8")).resize((W // ss, H // ss), Image.LANCZOS)
-    if labels:
-        draw = ImageDraw.Draw(im)
-        font = ImageFont.truetype(LABEL_FONT, 22)
-        for text, p in labels:
-            q = np.array([p.x, p.y, p.z])
-            lx, ly = ((q @ rgt) - x0 + m) * k / ss, (y1 + m - (q @ up)) * k / ss
-            draw.text((lx, ly), text, font=font, fill=(20, 24, 28), anchor="mm", stroke_width=4, stroke_fill=(255, 255, 255))
-    im.save(path, optimize=True)
-
-
 def replace_block(root, block):
     readme = os.path.join(root, "README.md")
     text = open(readme).read()
@@ -591,7 +677,13 @@ def loads(L, masses, cg_y):
             panel_pull=f * arm / (2 * zmax) / sum(1 for _, z in L.PANEL_SCREWS if abs(z) == zmax) * 2,
             display=L.DISPLAY_MASS / 1000 * abs(n) * G,
             carrier=(L.DISPLAY_MASS + masses["Carrier"]) / 1000 * abs(n) * G / len(L.CARRIER_SCREWS))
-        if L.PI_AT:
+        if L.STACK:   # the whole stack on four short standoffs, its weight at the Pi
+            carried = D.PI_MASS + D.USB_HAT_MASS + D.EMS_HAT_MASS
+            row["standoff"] = 32 * (carried / 1000 * abs(n) * G / 4 * (L.Y_PLATE - L.Y_PI)) / (math.pi * L.STANDOFF ** 3)
+            zc = max(z for _, z in L.COVER_SCREWS)
+            behind = sum(masses[k] for k in masses if k not in ("Bezel", "Carrier", "display")) / 1000 * abs(n) * G
+            row["cover"] = behind * ((L.Y_CARRIER_BACK + L.Y_BACK) / 2 - L.Y_CARRIER_BACK) / (2 * zc) / 2
+        elif L.PI_AT:
             row["standoff"] = 32 * (D.PI_MASS / 1000 * abs(n) * G / 4 * L.PI_ROOM) / (math.pi * L.STANDOFF ** 3)
         rows.append(row)
     return total, rows
@@ -599,13 +691,15 @@ def loads(L, masses, cg_y):
 
 def write_readme(L, rows, masses, piece_mass, total, load_rows, ncells, nvents, nwall):
     bw, bh, _ = L.BEZEL
+    if L.KEYPAD:
+        bh += L.KEYPAD["STRIP"]
     cw, ch, cr = L.CUTOUT
     tape_front = 2 * (L.WINDOW[0] + L.WINDOW[1] + 8)  # 2 mm outside the window
     tape_back = sum(max(x1 - x0, z1 - z0) for x0, x1, z0, z1 in L.TAPE_LANDS) if L.BACK_TAPE else 0
     printed = sum(masses[k] for k in ("Bezel", "Carrier", "Rear cover"))
     vents = [f"{ncells} cells in the carrier"]
     if nvents:
-        vents.append(f"{nvents} open vent cells in the rear cover over the Pi fan")
+        vents.append(f"{nvents} open vent cells in the rear cover" + ("" if L.STACK else " over the Pi fan"))
     if nwall:
         vents.append(f"{nwall} vents in its top and bottom walls")
     b = ["<!-- BEGIN parts: generated by tools/display_cases.py, do not edit by hand -->", "## Parts", "",
@@ -627,7 +721,12 @@ def write_readme(L, rows, masses, piece_mass, total, load_rows, ncells, nvents, 
           f'carrier, {"Raspberry Pi 5, " if L.PI_AT else ""}rear cover">', "",
           f'<img src="images/exploded-rear.png" alt="Exploded view from the back: rear cover with the back holes, '
           f'{"Raspberry Pi 5, " if L.PI_AT else ""}carrier{" with the AHRS plane" if L.AHRS else ""}, display, '
-          f'bezel">', "",
+          f'bezel">', ""] + \
+        ([f'<img src="images/interior.png" alt="The inside of the rear cover seen from the front: the stack, the '
+          f'converters, the hub, the T-Beam and the room each one has">', "",
+          f'<img src="images/rear.png" alt="The back of the case with its labelled holes">', "",
+          f'<img src="images/stack.png" alt="Side view of the stack: USB HAT on the rear cover, Pi 5 and EMS HAT, '
+          f'with the display in front">', ""] if L.STACK else []) + [
           "## Hardware", "",
           "| Item | Qty | Where |", "|---|---:|---|",
           f"| M3 heat-set insert, 5.7 mm long, for a {L.INSERT_M3[0]:g} mm hole | "
@@ -643,8 +742,9 @@ def write_readme(L, rows, masses, piece_mass, total, load_rows, ncells, nvents, 
     if L.BOARD_SCREWS:
         b.append(f"| M2 × {L.CARRIER_T - L.CBORE_M2[1] + 3:g} socket or pan head | {len(L.BOARD_SCREWS)} | "
                  "carrier to the standoffs of the display board |")
-    if L.PI_AT:
+    if L.PI_AT and not L.STACK:
         b.append(f"| M2.5 × 6 pan or socket head | {len(D.PI_HOLES)} | Raspberry Pi to the standoffs |")
+    b += [f"| {item} | {qty} | {where} |" for item, qty, where in L.EXTRA_HARDWARE]
     b.append(f"| M4 × 12 flat head, ISO 10642 (or #8), with nylon-insert lock nuts | {len(L.PANEL_SCREWS)} | "
              "bezel to the panel, up to 3 mm of panel |")
     tape = f"{tape_front / 1000:.1f} m × 3 mm" + (f", {tape_back / 1000:.1f} m × 5 mm" if tape_back else "")
@@ -653,8 +753,8 @@ def write_readme(L, rows, masses, piece_mass, total, load_rows, ncells, nvents, 
     b.append(f"| Closed-cell foam tape, 1 mm, silicone or EPDM rated above 100 °C | {tape} | {where} |")
     if L.AHRS:
         b.append("| Epoxy rated above 100 °C | a few grams | AHRS board on the AHRS plane |")
-    b += ["| Tie-wraps, 2.5 mm, heat-stabilised, rated 105 °C | 6 to 10 | cables at the back holes"
-          + (", 5 V converter" if L.CONVERTER_TIES else "") + " |", "",
+    b += [f"| Tie-wraps, 2.5 mm, heat-stabilised, rated 105 °C | {L.TIES_QTY} | cables at the back holes"
+          + (", converters, hub, GPS and T-Beam" if L.STACK else ", 5 V converter" if L.CONVERTER_TIES else "") + " |", "",
           "## Panel cut-out", "",
           f"{cw:g} × {ch:g} mm with {cr:g} mm corners, and {len(L.PANEL_SCREWS)} holes of "
           f"{L.PANEL_HOLE[0]:g} mm at x = {plus_minus([x for x, _ in L.PANEL_SCREWS])}, "
@@ -663,6 +763,7 @@ def write_readme(L, rows, masses, piece_mass, total, load_rows, ncells, nvents, 
           f"[{L.NAME}-panel-cutout.dxf](files/{L.NAME}-panel-cutout.dxf)", "",
           "## Load check, -3 to +6 G", ""]
     extra = [f"display {L.DISPLAY_MASS} g"] + ([f"Pi 5 with cooler {D.PI_MASS} g"] if L.PI_AT else []) + \
+        ([f"USB HAT {D.USB_HAT_MASS} g", f"EMS HAT {D.EMS_HAT_MASS} g"] if L.STACK else []) + \
         [f"printed parts {printed:.0f} g in PC", f"{L.ALLOWANCE} g for {L.ALLOWANCE_FOR}"]
     b += [f"Static loads for the whole unit, {total:.0f} g: " + ", ".join(extra) + ". Every load is taken as if it "
           "acted in the worst direction for that part.", "",
@@ -674,7 +775,12 @@ def write_readme(L, rows, masses, piece_mass, total, load_rows, ncells, nvents, 
           f"| {p['panel_pull']:.1f} N | {q['panel_pull']:.1f} N |",
           f"| Display on the bezel pocket wall | {p['display']:.0f} N | {q['display']:.0f} N |",
           f"| Pull on each carrier insert, display pushed back | {p['carrier']:.1f} N | {q['carrier']:.1f} N |"]
-    if L.PI_AT:
+    if L.STACK:
+        b += [f"| Bending at the root of each standoff, the whole stack on four | {p['standoff']:.1f} MPa "
+              f"| {q['standoff']:.1f} MPa |",
+              f"| Pull on each rear cover screw, from the weight the cover carries | {p['cover']:.1f} N "
+              f"| {q['cover']:.1f} N |"]
+    elif L.PI_AT:
         b.append(f"| Bending at the root of each Pi standoff | {p['standoff']:.1f} MPa | {q['standoff']:.1f} MPa |")
     held = "clamped on foam and backed by the honeycomb" if L.BACK_TAPE else \
         "clamped on foam by the bezel and screwed to the carrier by its own standoffs"
@@ -684,7 +790,8 @@ def write_readme(L, rows, masses, piece_mass, total, load_rows, ncells, nvents, 
           + (" or into the board's own standoffs" if L.BOARD_SCREWS else "") + ", "
           "and the cables are tied at the back holes so their plugs carry no load.", "",
           f"FreeCAD model, assembled, with reference blocks for the display"
-          + (", the Pi and an AHRS board" if L.PI_AT and L.AHRS else "") + ": "
+          + (", the Pi and an AHRS board" if L.PI_AT and L.AHRS else "")
+          + (", the stack and the room for each device" if L.STACK else "") + ": "
           f"[{L.NAME}-case.FCStd](files/{L.NAME}-case.FCStd)",
           "<!-- END parts -->"]
     replace_block(L.ROOT, "\n".join(b) + "\n")
@@ -696,7 +803,16 @@ COLOURS = {"Bezel": (62, 68, 76), "Carrier": (226, 168, 58), "Rear cover": (94, 
            "glass": (28, 34, 44), "lcd": (150, 154, 160), "board": (46, 110, 64), "Pi board": (40, 128, 60),
            "Pi underside": (40, 128, 60), "cooler": (170, 176, 182), "USB and Ethernet": (196, 200, 204),
            "GPIO header with plugs": (30, 30, 30), "LCD flex": (201, 138, 43), "AHRS board": (110, 64, 160),
-           "IMU chip": (30, 30, 30)}
+           "IMU chip": (30, 30, 30), "USB HAT": (28, 30, 34), "EMS HAT": (32, 96, 150), "EGT plate": (94, 116, 134),
+           "EMS HAT parts": (150, 190, 225), "HAT 40-pin socket": (30, 30, 30), "HAT USB-C power": (196, 200, 204),
+           "T-Beam": (46, 120, 170), "5 V converter, Pi line": (200, 80, 60), "5 V converter, USB line": (230, 130, 60),
+           "USB hub": (90, 70, 150), "USB leads and USB-CAN stick": (170, 150, 210), "GPS receiver": (235, 235, 220),
+           "RS-232 stick 1": (60, 100, 180), "RS-232 stick 2": (60, 100, 180), "1090 SDR in port 4": (70, 76, 84),
+           "radio SDR in port 3": (70, 76, 84), "angled plug in port 1": (210, 60, 60),
+           "T-Beam lead in port 2": (120, 124, 130), "HAT power plug": (120, 124, 130), "PCIe ribbon": (201, 138, 43),
+           "micro HDMI and USB-C plugs": (120, 124, 130), "USB plugs": (160, 164, 170),
+           "key": (214, 218, 222), "knob": (40, 42, 46), "keypad board": (46, 110, 64), "encoder": (170, 176, 182),
+           "encoder bushing": (196, 200, 204), "encoder shaft": (196, 200, 204)}
 
 
 def colour(k):
@@ -734,10 +850,14 @@ def build_bezel_case(L):
     parts["Rear cover"], nvents, nwall = rear_cover(L)
     parts = {k: solid(k, s) for k, s in parts.items()}
 
-    disp, pi, ahrs = display_model(L), pi_model(L), ahrs_model(L)
-    refs = {**disp, **display_plugs(L), **pi, **pi_plugs(L), **ahrs}
+    disp, pi, ahrs, stack = display_model(L), pi_model(L), ahrs_model(L), stack_model(L)
+    keypad = keypad_model(L)
+    room = {**pi_plugs(L), **stack_plugs(L)}
+    refs = {**disp, **display_plugs(L), **pi, **ahrs, **stack, **room, **keypad}
     print(f"{L.ROOT}: clearance check", flush=True)
     check(parts, refs)
+    if L.STACK:
+        check_layout({**pi, **stack, **ahrs}, room)
 
     masses = {k: s.Volume / 1000 * DENSITY for k, s in parts.items()}
     masses.update({"display": L.DISPLAY_MASS, "allowance": L.ALLOWANCE})
@@ -745,6 +865,9 @@ def build_bezel_case(L):
     yc.update({"display": L.Y_GLASS + L.DISPLAY_CG, "allowance": (L.Y_CARRIER_BACK + L.Y_BACK) / 2})
     if L.PI_AT:
         masses["Pi"], yc["Pi"] = D.PI_MASS, L.Y_PI + 6.0
+    if L.STACK:
+        masses["USB HAT"], yc["USB HAT"] = D.USB_HAT_MASS, L.Y_HAT
+        masses["EMS HAT"], yc["EMS HAT"] = D.EMS_HAT_MASS, L.Y_EMS - 8.0
     cg_y = sum(masses[k] * yc[k] for k in masses) / sum(masses.values())
     total, load_rows = loads(L, masses, cg_y)
 
@@ -758,20 +881,34 @@ def build_bezel_case(L):
             rows.append((name, f"{pose} face down", size, fn))
             piece_mass[name] = piece.Volume / 1000 * DENSITY
             shown.setdefault(part, []).append(moved(piece, dx))
-    write_dxf(os.path.join(files, f"{L.NAME}-panel-cutout.dxf"), centred(*L.CUTOUT), L.PANEL_SCREWS,
-              L.PANEL_HOLE[0], centred(*L.BEZEL))
-    save_model(L, parts, (("Display", disp), ("RaspberryPi5", pi), ("AHRS", ahrs)))
+    if L.KEYPAD:   # the cable slot behind the switch board, if any, is a second cut-out in the panel
+        write_dxf(os.path.join(files, f"{L.NAME}-panel-cutout.dxf"), centred(*L.CUTOUT), L.PANEL_SCREWS,
+                  L.PANEL_HOLE[0], keypad_outline(L))
+        if L.KEYPAD.get("CABLE"):
+            x, z, w, h = L.KEYPAD["CABLE"]
+            write_dxf(os.path.join(files, f"{L.NAME}-keypad-cable-slot.dxf"), slot(w, h, x, z), [], 0.0,
+                      keypad_outline(L))
+    else:
+        write_dxf(os.path.join(files, f"{L.NAME}-panel-cutout.dxf"), centred(*L.CUTOUT), L.PANEL_SCREWS,
+                  L.PANEL_HOLE[0], centred(*L.BEZEL))
+    save_model(L, parts, (("Display", disp), ("RaspberryPi5", pi), ("AHRS", ahrs), ("Stack", stack), ("Rooms", room),
+                          ("Keypad", keypad)))
 
     print(f"{L.ROOT}: renders", flush=True)
     whole = [(parts[k], colour(k)) for k in parts] + [(disp["glass"], colour("glass"))]
+    whole += [(sh, colour("key" if n.startswith("key ") else n)) for n, sh in keypad.items()
+              if n.startswith("key ") or n == "knob"]
     render(whole, os.path.join(images, "assembly.png"), -32, 22, width=1200)
     gap = {"display": 45, "Carrier": 90, "Pi": 150, "Rear cover": 230 if L.PI_AT else 170}  # exploded along y
+    if L.STACK:
+        gap.update({"Pi": 190, "Rear cover": 300})
     scale = max(L.BODY[0], L.BODY[1]) / 211  # the 8" case is the reference
     gap = {k: v * max(scale, 0.45) for k, v in gap.items()}
     items = [(moved(s, 0, gap.get(k, 0)), colour(k)) for k in ("Bezel", "Carrier", "Rear cover") for s in shown[k]]
     items += [(moved(s, 0, gap["display"]), colour(k)) for k, s in disp.items()]
-    items += [(moved(s, 0, gap["Pi"]), colour(k)) for k, s in pi.items()]
+    items += [(moved(s, 0, gap["Pi"]), colour(k)) for k, s in {**pi, **stack}.items()]
     items += [(moved(s, 0, gap["Carrier"]), colour(k)) for k, s in ahrs.items()]
+    items += [(s, colour("key" if k.startswith(("key ", "switch ", "actuator ")) else k)) for k, s in keypad.items()]
     lab = [("bezel", V(0, 0, L.BEZEL[1] / 2 + 14)),
            ("display", V(0, gap["display"] + L.Y_GLASS, L.GLASS[1] / 2 + L.GLASS_AT[1] + 12)),
            ("carrier", V(0, gap["Carrier"] + L.Y_CARRIER, L.BODY[1] / 2 + 12)),
@@ -781,11 +918,44 @@ def build_bezel_case(L):
         lab.append(("Raspberry Pi 5", V((x0 + x1) / 2, gap["Pi"] + L.Y_PI, z0 - 14)))
     render(items, os.path.join(images, "exploded-front.png"), -58, 24, labels=lab)
     render(items, os.path.join(images, "exploded-rear.png"), 128, 26, labels=lab)
+    if L.STACK:
+        stack_views(L, parts, disp, pi, stack, room)
+    if L.KEYPAD:
+        keypad_views(L, parts, disp)
 
     write_readme(L, rows, masses, piece_mass, total, load_rows, ncells, nvents, nwall)
     for part, pose, (sx, sy, sz), fn in rows:
         print(f"{fn}: {sx:.1f} x {sy:.1f} x {sz:.1f} mm, {piece_mass[part]:.0f} g", flush=True)
     print(f"{L.ROOT}: unit {total:.0f} g, centre of mass {cg_y:.1f} mm behind the bezel front", flush=True)
+
+
+def stack_views(L, parts, disp, pi, stack, room):
+    """A GlassCockpit case: the inside of the rear cover, its back, and the stack from the side."""
+    images = os.path.join(L.ROOT, "images")
+    room = {k: s for k, s in room.items() if k not in L.CARRIER_ROOMS}   # those are on the carrier, not in the cover
+    inside = [(s, colour(k)) for k, s in {**room, **stack}.items() if k != "EMS HAT parts"]
+    inside += [(s, colour(k)) for k, s in pi.items()] + [(parts["Rear cover"], colour("Rear cover"))]
+    lab = []
+    shift = {"T-Beam": (0, -36), "angled plug in port 1": (0, 7), "HAT power plug": (5, -7), "PCIe ribbon": (-6, 12),
+             **L.ROOM_LABELS}
+    for name, s in room.items():
+        bb = s.BoundBox
+        dx, dz = shift.get(name, (0, 0))
+        lab.append((name, V((bb.XMin + bb.XMax) / 2 + dx, bb.YMin - 2, (bb.ZMin + bb.ZMax) / 2 + dz)))
+    render(inside, os.path.join(images, "interior.png"), 0, 0, width=1500, labels=lab)
+    render([(parts["Rear cover"], colour("Rear cover"))], os.path.join(images, "rear.png"), 180, 0, width=1400)
+    mid = L.pi_xz(0, 28)[1]
+    top, low = mid + 34.0, mid - 34.0            # a slice of the case round the stack
+    cut = box(-200, 200, -5, L.Y_BACK + 5, low, top)
+    side = [(parts[k].common(cut), colour(k)) for k in ("Bezel", "Carrier")]
+    clipped = [(k, v.common(cut)) for k, v in disp.items()]
+    side += [(v, colour(k)) for k, v in clipped if v.Volume > 0]
+    side += [(v, colour(k)) for k, v in {**pi, **stack}.items()]
+    side.append((box(-L.BODY[0] / 2, L.BODY[0] / 2, L.Y_PLATE, L.Y_BACK, low, top), colour("Rear cover")))
+    lab = [("bezel", V(0, 2.2, mid + 22)), ("carrier", V(0, L.Y_CARRIER + 4, mid - 22)),
+           ("EMS HAT parts", V(0, L.Y_EMS - 15, mid)), ("EMS HAT", V(0, L.Y_EMS, mid + 20)),
+           ("Pi 5", V(0, L.Y_PI, mid - 20)), ("USB HAT", V(0, L.Y_HAT, mid)), ("plate", V(0, L.Y_BACK - 1, mid + 20))]
+    render(side, os.path.join(images, "stack.png"), 90, 0, width=1200, labels=lab)
 
 
 def split(L, part, shape):
@@ -849,6 +1019,54 @@ def cap(L):
     return body.cut(Part.makeCompound(cutters)).removeSplitter()
 
 
+# ---------------------------------------------------------------- remote display: shell and cap
+def remote_shell(L):
+    w, h, r = L.SHELL
+    body = prism(centred(w, h, r), 0, L.SHELL_T)
+    step = L.Y_GLASS_BACK + 0.4                # the glass pocket ends here, the cavity starts
+    taper = (L.POCKET_D - L.CAVITY_D) / 2
+    cavity = union([circle(0, 0, L.CAVITY_D), rrect(*L.PLUG_BAY, 1.0), rrect(*L.FPC_BAY, 1.0)])
+    cutters = [cone(0, 0, L.WINDOW_FRONT, L.WINDOW_D, -0.01, L.FRONT + 0.01),
+               cyl(0, 0, L.POCKET_D, L.FRONT, step),
+               cone(0, 0, L.POCKET_D, L.CAVITY_D, step - 0.01, step + taper),  # 45 degrees, prints without support
+               prism(cavity, step, L.SHELL_T + 1)]
+    d, depth = L.INSERT_M3
+    cutters += [cyl(x, z, d, -1, depth) for x, z in L.PANEL_SCREWS]
+    cutters += [cyl(x, z, d, L.SHELL_T - depth, L.SHELL_T + 1) for x, z in L.CAP_SCREWS]
+    return body.cut(Part.makeCompound(cutters)).removeSplitter()
+
+
+def remote_cap(L):
+    w, h, r = L.SHELL
+    adds = [cyl(x, z, L.POST_D, L.Y_DRIVER_TOP, L.Y_CAP + 0.01) for x, z in L.POSTS]
+    adds += [cyl(x, z, L.FINGER_D, L.Y_LCD + L.TAPE_SET, L.Y_CAP + 0.01) for x, z in L.FINGERS]
+    body = prism(centred(w, h, r), L.Y_CAP, L.Y_BACK).fuse(adds)
+    cutters = [prism(rrect(*L.CAP_OPEN, 3.0), L.Y_CAP - 1, L.Y_BACK + 1)]
+    d, depth = L.INSERT_M25
+    cutters += [cyl(x, z, d, L.Y_DRIVER_TOP - 1, L.Y_DRIVER_TOP + depth) for x, z in L.POSTS]
+    for x, z in L.CAP_SCREWS:
+        cutters += [cyl(x, z, L.CLEAR_M3, L.Y_CAP - 1, L.Y_BACK + 1),
+                    cone(x, z, L.CLEAR_M3, L.CSK_M3 + 0.02, L.Y_BACK - (L.CSK_M3 - L.CLEAR_M3) / 2, L.Y_BACK + 0.01)]
+    cutters.append(engrave(text2d(L.LABEL, 5.0), 0, -h / 2 + 8, L.Y_BACK, ENGRAVE))
+    return body.cut(Part.makeCompound(cutters)).removeSplitter()
+
+
+def remote_display_model(L):
+    x0, x1, z0, z1 = L.DRIVER
+    pieces = {"glass": cyl(0, 0, L.GLASS_D, L.Y_GLASS, L.Y_GLASS_BACK),
+              "lcd": cyl(0, 0, L.LCD_D, L.Y_GLASS_BACK, L.Y_LCD),
+              "board": box(x0, x1, L.Y_DRIVER, L.Y_DRIVER_TOP, z0, z1),
+              "LCD flex": box(-9.0, 9.0, L.Y_LCD - 1.0, L.Y_DRIVER_TOP + 2.0, z0 - 7.0, z0).cut(
+                  box(-10.0, 10.0, L.Y_DRIVER - 0.5, L.Y_DRIVER_TOP + 0.5, z0 - 2.5, z0 + 1.0))}
+    for name, (px0, px1, pz0, pz1, h, _, base) in L.DISPLAY_PARTS.items():
+        pieces[name] = prism(rrect(px0, px1, pz0, pz1), L.Y_DRIVER_TOP, L.Y_DRIVER_TOP + h)
+    return pieces
+
+
+def remote_plugs(L):
+    return {name: box(x0, x1, y0, y1, z0, z1) for name, (x0, x1, z0, z1, y0, y1) in L.PLUG_ROOMS.items()}
+
+
 def round_display_model(L):
     y = L.Y_GLASS
     yb = y + L.BOARD_BACK
@@ -873,6 +1091,23 @@ def write_round_readme(L, rows, masses, total, cg_y):
     f6, f3 = [total / 1000 * n * G for n in (6, 3)]
     pull = [f * cg_y / (2 * half) / 2 for f in (f6, f3)]
     ring = math.pi * (L.POCKET_D + L.WINDOW_D) / 2
+    if L.KIND == "remote":
+        extra_hw = [f"| M2.5 heat-set insert, 4 mm long, for a {L.INSERT_M25[0]:g} mm hole | {len(L.POSTS)} | "
+                    "cap posts |",
+                    f"| M2.5 × 5 pan head | {len(L.POSTS)} | driver board to the cap posts |",
+                    f"| Closed-cell foam, 1 mm, rated above 100 °C | {len(L.FINGERS)} dots of {L.FINGER_D + 2:g} mm "
+                    "| on the cap fingers, against the back of the LCD |"]
+        how = "The shell, with the glass in it, goes on the back of the panel and the screws go in from the front."
+        held = ("The glass is clamped on foam between the lip and the cap fingers, and the driver board hangs from "
+                "the cap on four posts.")
+        alt = ("shell, display, driver board, cap", "cap with the cable opening, driver board, display, shell")
+    else:
+        extra_hw = [f"| M2 × {min(n for n in (4, 5, 6, 8, 10) if n >= L.CAP_T - L.CBORE_M2[1] + L.PAD + 2)} socket "
+                    f"or pan head | {len(L.POSTS)} | cap to the standoffs of the display board |"]
+        how = "The shell goes on the back of the panel and the screws go in from the front."
+        held = ("The display is clamped on foam between the lip and the cap, which holds the board by its own "
+                "standoffs.")
+        alt = ("shell with the GPS hood, display board, cap", "cap with the cable openings, display board, shell")
     b = ["<!-- BEGIN parts: generated by tools/display_cases.py, do not edit by hand -->", "## Parts", "",
          "| Part | On the bed | Size on the bed (mm) | Mass in PC | File |", "|---|---|---|---:|---|"]
     for part, pose, (sx, sy, sz), fn in rows:
@@ -880,27 +1115,27 @@ def write_round_readme(L, rows, masses, total, cg_y):
         b.append(f"| {part} | {pose} | {sx:.0f} × {sy:.0f} × {sz:.0f} | {masses[part]:.0f} g "
                  f"| [{fn}](files/{fn}) ({size}) |")
     b += ["", "The parts print without supports, placed as exported. Masses are for solid polycarbonate.", "",
-          '<img src="images/exploded-front.png" alt="Exploded view from the front: shell with the GPS hood, '
-          'display board, cap">', "",
-          '<img src="images/exploded-rear.png" alt="Exploded view from the back: cap with the cable openings, '
-          'display board, shell">', "",
+          f'<img src="images/exploded-front.png" alt="Exploded view from the front: {alt[0]}">', "",
+          f'<img src="images/exploded-rear.png" alt="Exploded view from the back: {alt[1]}">', "",
           "## Hardware", "",
           "| Item | Qty | Where |", "|---|---:|---|",
           f"| M3 heat-set insert, 5.7 mm long, for a {L.INSERT_M3[0]:g} mm hole | "
           f"{len(L.PANEL_SCREWS) + len(L.CAP_SCREWS)} | front face of the shell ({len(L.PANEL_SCREWS)}), "
           f"back face of the shell ({len(L.CAP_SCREWS)}) |",
-          f"| M3 × 8 pan or flat head, black | {len(L.PANEL_SCREWS)} | through the panel into the shell, "
-          "up to 3 mm of panel |",
+          (f"| M3 pan or flat head, black, 5 mm long plus the panel thickness | {len(L.PANEL_SCREWS)} | through the "
+           "panel into the shell: longer ones bottom out behind the insert |" if L.KIND == "remote" else
+           f"| M3 × 8 pan or flat head, black | {len(L.PANEL_SCREWS)} | through the panel into the shell, "
+           "up to 3 mm of panel |"),
           f"| M3 × 8 flat head, ISO 10642 | {len(L.CAP_SCREWS)} | cap to shell |",
-          f"| M2 × {min(n for n in (4, 5, 6, 8, 10) if n >= L.CAP_T - L.CBORE_M2[1] + L.PAD + 2)} socket or pan "
-          f"head | {len(L.POSTS)} | "
-          "cap to the standoffs of the display board |",
+          *extra_hw,
           f"| Closed-cell foam tape, 1 mm, silicone or EPDM rated above 100 °C | {ring / 1000:.2f} m × 2 mm "
           "| on the lip round the window |",
-          "| Silicone foam tape, rated above 100 °C | a 28 mm square | GPS antenna to the floor of the hood |", "",
+          *(["| Silicone foam tape, rated above 100 °C | a 28 mm square | GPS antenna to the floor of the hood |"]
+            if L.HOOD else []), "",
           "## Panel cut-out", "",
-          f"A {hole:g} mm hole and {len(L.PANEL_SCREWS)} holes of {screw:g} mm on a {2 * half:g} mm square. "
-          f"The shell goes on the back of the panel and the screws go in from the front. Drawing 1:1, layers CUT and BODY (the shell outline behind the panel): "
+          f"{'An' if str(hole).startswith('8') else 'A'} {hole:g} mm hole and {len(L.PANEL_SCREWS)} holes of "
+          f"{screw:g} mm on a {2 * half:g} mm square. "
+          f"{how} Drawing 1:1, layers CUT and BODY (the shell outline behind the panel): "
           f"[{L.NAME}-panel-cutout.dxf](files/{L.NAME}-panel-cutout.dxf)", "",
           "## Load check, -3 to +6 G", "",
           f"Static loads for the whole unit, {total:.0f} g: display board {L.DISPLAY_MASS} g, printed parts "
@@ -910,9 +1145,9 @@ def write_round_readme(L, rows, masses, total, cg_y):
           f"| Shear on each M3 panel screw | {f6 / 4:.2f} N | {f3 / 4:.2f} N |",
           f"| Pull on each panel insert, from the overhang behind the panel | {pull[0]:.2f} N | {pull[1]:.2f} N |",
           "", "Every load is a newton or two per screw, against the hundreds of newtons an M3 heat-set insert "
-          "holds. The display is clamped on foam between the lip and the cap, which holds the board by its own "
-          "standoffs.", "",
-          f"FreeCAD model, assembled, with reference blocks for the display board, its plugs and the GPS antenna: "
+          f"holds. {held}", "",
+          "FreeCAD model, assembled, with reference blocks for the display board"
+          + (", its plugs and the GPS antenna" if L.HOOD else " and its plugs") + ": "
           f"[{L.NAME}-case.FCStd](files/{L.NAME}-case.FCStd)",
           "<!-- END parts -->"]
     replace_block(L.ROOT, "\n".join(b) + "\n")
@@ -920,10 +1155,12 @@ def write_round_readme(L, rows, masses, total, cg_y):
 
 def build_round_case(L):
     files, images = os.path.join(L.ROOT, "files"), os.path.join(L.ROOT, "images")
+    remote = L.KIND == "remote"
     print(f"{L.ROOT}: shell", flush=True)
-    parts = {"Shell": solid("Shell", shell(L)), "Cap": solid("Cap", cap(L))}
-    disp = round_display_model(L)
-    refs = {**disp, **display_plugs(L)}
+    parts = {"Shell": solid("Shell", (remote_shell if remote else shell)(L)),
+             "Cap": solid("Cap", (remote_cap if remote else cap)(L))}
+    disp = (remote_display_model if remote else round_display_model)(L)
+    refs = {**disp, **(remote_plugs(L) if remote else display_plugs(L))}
     print(f"{L.ROOT}: clearance check", flush=True)
     check(parts, refs)
     masses = {k: s.Volume / 1000 * DENSITY for k, s in parts.items()}
@@ -951,10 +1188,11 @@ def build_round_case(L):
     print(f"{L.ROOT}: renders", flush=True)
     render([(parts["Shell"], colour("Shell")), (parts["Cap"], colour("Cap")), (disp["glass"], colour("glass"))],
            os.path.join(images, "assembly.png"), -32, 22, width=900)
-    gap = {"display": 30.0, "Cap": 60.0}
+    gap = {"display": 45.0, "Cap": 90.0} if remote else {"display": 30.0, "Cap": 60.0}
     items = [(parts["Shell"], colour("Shell")), (moved(parts["Cap"], 0, gap["Cap"]), colour("Cap"))]
     items += [(moved(s, 0, 0 if k == "GPS antenna" else gap["display"]), colour(k)) for k, s in disp.items()]
-    lab = [("shell", V(0, 0, h / 2 + 22)), ("display board", V(0, gap["display"] + L.Y_GLASS, -h / 2 - 8)),
+    lab = [("shell", V(0, 0, h / 2 + (8 if remote else 22))),
+           ("display board", V(0, gap["display"] + L.Y_GLASS, -h / 2 - 8)),
            ("cap", V(0, gap["Cap"] + L.Y_BACK, -h / 2 - 8))]
     render(items, os.path.join(images, "exploded-front.png"), -58, 24, width=1100, labels=lab)
     render(items, os.path.join(images, "exploded-rear.png"), 128, 26, width=1100, labels=lab)
@@ -974,7 +1212,8 @@ def build():
             fail(f"run from the repo root, with {L.ROOT}/README.md in place")
         os.makedirs(os.path.join(L.ROOT, "files"), exist_ok=True)
         os.makedirs(os.path.join(L.ROOT, "images"), exist_ok=True)
-        for old in ("assembly.png", "exploded-front.png", "exploded-rear.png"):
+        for old in ("assembly.png", "exploded-front.png", "exploded-rear.png", "interior.png", "rear.png", "stack.png",
+                    "keypad-front.png", "keypad-angle.png"):
             if os.path.exists(os.path.join(L.ROOT, "images", old)):
                 os.remove(os.path.join(L.ROOT, "images", old))
         if L.KIND == "bezel":

@@ -2,16 +2,18 @@
 (tools/display_cases.py) and the KiCad generator.
 
 Plain Python, no CAD imports. CASES maps each design folder to its Case. A case
-is either a bezel case (bezel, honeycomb carrier, rear cover; RB-06 and the
-rectangular RB-02) or a round instrument (shell and cap, RB-02).
+is a bezel case (bezel, honeycomb carrier, rear cover; RB-06, the rectangular RB-02
+and the RB-01 GlassCockpit) or a round instrument (shell and cap, RB-02 and the
+GlassCockpit remote display).
 
 Assembly coordinates in mm, the repo's case orientation: x right as seen from
 the front, y depth from the bezel front face (the back is +y), z up, origin on
-the centre of the bezel pocket. Display data are in the same x and z, with
-depths from the front of the glass, measured from Waveshare's 3D models and
-drawings (files.waveshare.com, October 2026) unless noted. Raspberry Pi 5 data
-are from the Raspberry Pi 5 mechanical drawing; component heights above the
-board are estimates with margin, not measured.
+the centre of the body, which is the centre of the bezel pocket unless
+POCKET_AT moves it. Display data are in the same x and z, with depths from
+the front of the glass, measured from Waveshare's 3D models and drawings
+(files.waveshare.com, October 2026) unless noted. Raspberry Pi 5 data are from
+the Raspberry Pi 5 mechanical drawing; component heights above the board are
+estimates with margin, not measured.
 """
 import math
 
@@ -19,6 +21,7 @@ import math
 SHARED = dict(
     KIND="bezel",
     GLASS_AT=(0.0, 0.0),     # centre of the glass in the pocket
+    POCKET_AT=(0.0, 0.0),    # centre of the bezel pocket; off centre, the display data must move with it
     GLASS_T=2.2,             # glass and touch layer, for the reference model
     BOARD=None,              # driver board outline, x and z
     BOARD_OPEN=True,         # the carrier is open over the driver board; False: CARRIER_RECESS covers it
@@ -70,6 +73,10 @@ SHARED = dict(
     CONVERTER=None,          # room for a 5 V converter on the ribs: x0, x1, z0, z1, height
     CONVERTER_TIES=[],       # x, z, pair spacing
     ROOMS={},                # more room on the rear cover ribs, like the converter: name -> x0, x1, z0, z1, height
+    CARRIER_ROOMS={},        # room on the back of the carrier, tied through the honeycomb: name -> x0, x1, z0, z1, height
+    ROOM_LABELS={},          # moves of the room labels in the interior view: name -> dx, dz
+    WALL_ROOMS={},           # room on the left wall of the rear cover, mm from the plate: name -> d0, d1, z0, z1, height
+    WALL_TIES=[],            # tie-wrap pairs in that wall: mm from the plate, z, pair spacing along y
     RELIEF={},               # boxes cut out of every part, plug bays in the skirt: name -> x0, x1, z0, z1, y0, y1
     LABEL_AT=None,           # where the name is engraved on the back, x and z; default top centre
     SPLIT={},                # parts too big for a 256 mm bed, cut into pieces at these x: part -> [x, ...]
@@ -81,6 +88,12 @@ SHARED = dict(
     PI_PLUG_ROOM=(28.0, 40.0),  # micro HDMI and USB-C plugs beyond the HDMI edge, USB plugs beyond the USB end
     PI_USB_V=(1.0, 55.0),    # USB plugs along the USB end: all four ports; (1, 36) leaves the Ethernet unused
     COMPUTER="",
+    STACK=None,              # the Pi stands on the rear cover with boards on both sides of it, see GLASS_STACK
+    VENTS=None,              # open cells in the rear cover: list of x0, x1, z0, z1; default over the Pi fan
+    VENT_ROWS=None,          # depths of the rows of vents in the top and bottom walls; default two rows
+    EXTRA_HARDWARE=[],       # more rows of the README hardware table: item, quantity, where
+    TIES_QTY="6 to 10",      # tie-wraps in the README hardware table
+    KEYPAD=None,             # a keypad strip under the display: see KEYPAD_GLASS_8 (concept)
 )
 
 # ---------------------------------------------------------------- Raspberry Pi 5
@@ -101,6 +114,48 @@ PI_PARTS = {
 PI_BELOW = 3.0                       # pins and parts under the board
 PI_FAN = (8.0, 58.0, 6.0, 50.0)      # where the cooler draws its air: u0, u1, v0, v1
 
+# ---------------------------------------------------------------- GlassCockpit stack
+# Waveshare PCIe TO USB 3.2 Gen1 HAT+: 85 x 56.5 mm, from its STEP model
+# (PCIe_TO_USB_3.2_Gen1_HAT+_3D.zip, model x = -u, y = 56 - v, z = height above the top
+# face). Its 40-pin socket is blind, surface mounted under the board with nothing above
+# it, so no board can stack on top of it. The EMS HAT needs the GPIO, so the USB HAT goes
+# under the Pi: it needs only the PCIe ribbon and its own USB-C power. The model has no
+# USB-C socket: that one is placed from the product photo and the four shell slots in the
+# board, +-1 mm. Boxes in Pi coordinates: u0, u1, v0, v1, height above the HAT's top face.
+USB_HAT = (85.0, 56.5)
+USB_HAT_MASS = 17                    # g, Waveshare data
+USB_HAT_PARTS = {
+    "USB port 1": (27.09, 41.59, -3.6, 10.85, -2.8, 7.55),    # on the HDMI edge
+    "USB port 2": (73.65, 88.1, 2.4, 16.9, -2.8, 7.55),
+    "USB port 3": (73.65, 88.1, 21.3, 35.8, -2.8, 7.55),
+    "USB port 4": (73.65, 88.1, 39.2, 53.7, -2.8, 7.55),
+    "HAT USB-C power": (6.8, 15.4, -0.5, 7.0, 0.0, 3.4),
+    "HAT 40-pin socket": (6.86, 58.16, 48.67, 55.27, -6.8, -1.6),
+}
+USB_HAT_WINDOW = (25.0, 46.0, 21.5, 45.1)     # the opening meant for the Pi fan: u0, u1, v0, v1
+# Room for what plugs into the HAT. Port 1 has only the room to the top wall, so it takes
+# an angled plug. A Nano SDR is 17 x 8 x 25 mm with its MCX plug at the far end.
+USB_HAT_PLUGS = {
+    "angled plug in port 1": (25.3, 43.3, -24.0, -3.6, -2.8, 7.55),
+    "T-Beam lead in port 2": (88.1, 124.0, 2.4, 16.9, -2.8, 7.55),
+    "radio SDR in port 3": (88.1, 124.0, 20.05, 37.05, -2.8, 7.55),
+    "1090 SDR in port 4": (88.1, 124.0, 37.95, 54.95, -2.8, 7.55),
+    "HAT power plug": (5.0, 17.0, -28.0, -0.5, -1.0, 6.0),
+    "PCIe ribbon": (-7.0, -0.2, 23.0, 36.0, 0.0, 14.6),   # round the edge of the Pi, outside it
+}
+# RB01HAT, ../rb-pcb/RB-01/rb01hat: stack S1 and its height budget, docs/03-mechanical.md.
+# The envelope is the DIY Rev 0 build with the EGT plate over USB and Ethernet.
+EMS_HAT = (65.0, 56.5)
+EMS_PLATE_TO = 88.0                  # the EGT plate reaches the end of the USB ports
+EMS_HAT_MASS = 60                    # g, estimated
+GLASS_STACK = dict(
+    FRONT_GAP=1.2,                   # EMS HAT parts to the carrier
+    EMS_ROOM=30.0,                   # parts on the EMS HAT: its DIY vertical thermocouple cards, 25 to 30 mm
+    EMS_GAP=20.0,                    # stack S1, Pi to EMS HAT, board to board: clears the USB and Ethernet block
+    HAT_GAP=12.0,                    # USB HAT to the Pi: USB sockets, 7.55 mm, and 3 mm of pins under the Pi
+    STANDOFF=7.0,                    # rear cover to the USB HAT: its socket reaches 5.2 mm behind the board
+)
+
 
 class Case:
     """One printed case: its display, the computer behind it and the case dimensions."""
@@ -111,6 +166,8 @@ class Case:
     def pi_xz(self, u, v):
         a = math.radians(self.PI_ROT)
         c, s = round(math.cos(a), 9), round(math.sin(a), 9)
+        if self.STACK:   # component face to the front: the view of the board from the front is mirrored
+            u = -u
         return self.PI_AT[0] + u * c + v * s, self.PI_AT[1] + u * s - v * c
 
     def pi_rect(self, u0, u1, v0, v1):
@@ -136,7 +193,16 @@ def bezel_case(**spec):
     c.Y_LCM = c.Y_GLASS + c.DISPLAY_T                    # the back face the carrier holds
     c.Y_CARRIER = c.Y_LCM + (c.TAPE_SET if c.BACK_TAPE else 0.0)
     c.Y_CARRIER_BACK = c.Y_CARRIER + c.CARRIER_T
-    if c.PI_AT:
+    if c.STACK:                                          # front to back: EMS HAT, Pi, USB HAT, rear cover
+        s = c.STACK
+        c.Y_EMS = c.Y_CARRIER_BACK + s["FRONT_GAP"] + s["EMS_ROOM"]   # EMS HAT, component face
+        c.Y_EMS_BACK = c.Y_EMS + 1.6
+        c.Y_PI_TOP = c.Y_EMS_BACK + s["EMS_GAP"]         # Pi board, component face, towards the display
+        c.Y_PI = c.Y_PI_TOP + 1.6                        # Pi board, bottom face
+        c.Y_HAT_TOP = c.Y_PI + s["HAT_GAP"]              # USB HAT, top face
+        c.Y_HAT = c.Y_HAT_TOP + 1.6                      # USB HAT, bottom face, on the standoffs
+        c.Y_PLATE = c.Y_HAT + s["STANDOFF"]
+    elif c.PI_AT:
         c.Y_PI = c.Y_CARRIER_BACK + 3.5                  # Pi board, bottom face (3 mm of pins under it)
         c.Y_PI_TOP = c.Y_PI + 1.6                        # Pi board, component face, towards the rear cover
         c.Y_PLATE = c.Y_PI_TOP + c.PI_ROOM               # inner face of the rear cover plate
@@ -185,8 +251,14 @@ def bezel_case(**spec):
         }
     # ---------------------------------------------------------- rear cover
     mid = (c.Y_CARRIER_BACK + c.Y_PLATE) / 2
-    c.WALL_VENT = (6.0, 9.0, (round(mid - 3.5), round(mid + 3.5)), round(bx - 17.5)) \
+    c.WALL_VENT = (6.0, 9.0, c.VENT_ROWS or (round(mid - 3.5), round(mid + 3.5)), round(bx - 17.5)) \
         if c.Y_PLATE - c.Y_CARRIER_BACK >= 20 else None  # top and bottom walls: across flats, pitch, rows at y, half span
+    # ---------------------------------------------------------- keypad strip (concept)
+    if c.KEYPAD:
+        k = c.KEYPAD
+        c.KP_BOTTOM = -c.BEZEL[1] / 2 - k["STRIP"]       # the bezel grows down by the strip
+        # the bottom row of panel screws moves into the strip, below the keys
+        c.PANEL_SCREWS = [(x, z if z > 0 else round(c.KP_BOTTOM + c.FLANGE[1] / 2, 3)) for x, z in c.PANEL_SCREWS]
     return c
 
 
@@ -201,8 +273,7 @@ _8DP_BOARD = [
     (-32.79, 52.04), (-32.79, 23.04), (-31.79, 22.04), (-25.79, 22.04), (-24.79, 21.04),
     (-24.79, -44.96), (-25.79, -45.96), (-31.79, -45.96), (-32.79, -46.96)]
 
-CASE_8DP = bezel_case(
-    ROOT="RB-06/printed-case-waveshare-8", NAME="rb06-8dp", LABEL="RB-06",
+_8DP = dict(
     STEP_FRAME=("+y", "-x", "-z", 0.0),  # its STEP model: right, up and back axes, z shift
     DISPLAY_NAME="Waveshare 8DP-CAPLCD", COMPUTER="Raspberry Pi 5",
     GLASS=(194.0, 119.0, 2.0),       # touch glass outline, +-0.1, corner radius
@@ -224,8 +295,6 @@ CASE_8DP = bezel_case(
         "button board": (0.79, 10.54, -39.01, -34.91, 10.3, "-z", "board"),
         "LCD flex": (-88.74, -49.51, -32.47, 6.06, 8.35, None, "lcm"),
     },
-    # the Pi: component face back, USB end right, HDMI edge up
-    PI_AT=(-31.0, 24.0),
     AHRS=(-94.0, -56.0, 12.0, 50.0),
     # open areas, x0, x1, z0, z1, added to the driver board outline
     CARRIER_OPEN={
@@ -236,6 +305,11 @@ CASE_8DP = bezel_case(
     },
     TAPE_LANDS=[(-93.0, 88.0, 50.8, 55.8), (-93.0, 88.0, -55.8, -50.8),
                 (-93.6, -90.9, -55.8, 55.8), (83.0, 88.0, -55.8, 55.8)],
+)
+CASE_8DP = bezel_case(
+    ROOT="RB-06/printed-case-waveshare-8", NAME="rb06-8dp", LABEL="RB-06", **_8DP,
+    # the Pi: component face back, USB end right, HDMI edge up
+    PI_AT=(-31.0, 24.0),
     BACK_HOLES=[
         ("PWR", -42.0, -48.0, ("circle", 12.2)),   # GX12 aviation socket or M12 cable gland
         ("AUX", -18.0, -48.0, ("circle", 12.2)),
@@ -246,6 +320,79 @@ CASE_8DP = bezel_case(
     ],
     CONVERTER=(-90.0, -48.0, -60.0, -5.0, 18.0),
     CONVERTER_TIES=[(-69.0, -12.0, 30.0), (-69.0, -52.0, 30.0)],
+)
+
+# ---------------------------------------------------------------- RB-01 GlassCockpit, Waveshare 8DP-CAPLCD
+# Bezel and carrier as the RB-06 case; the rear cover is a chassis 75 mm deep. The stack
+# stands on it, component faces towards the display, with the USB end left and the HDMI
+# edge up: x = 95 - u, z = 36 - v. The parts the stack leaves free are sized from the
+# website model of the RB-01 (../www.rbavionics.com/js/rb-01-3d.js), which follows the
+# real parts: converter 25.5 x 40.2 mm, hub 54 x 15.5 mm, sticks 46 mm long, GPS 22 x 20
+# x 12 mm; T-Beam 100 x 33 mm, its height estimated with the battery holder.
+# The stack stops above z = -20.5 so that the Touch USB-C, the one on the right of the
+# display, can still leave its opening in the carrier below it, and left of x = 6.
+CASE_GLASS_8 = bezel_case(
+    ROOT="RB-01/glasscockpit-8", NAME="rb01-glass-8", LABEL="RB-01 GlassCockpit", **_8DP,
+    STACK=GLASS_STACK,
+    # the touch panel's chip block, in the model but not in the data above: it stands 1.72 mm
+    # proud of the LCD back, right under the AHRS plane, so the carrier needs a pocket there
+    DISPLAY_BLOCKS={"touch chip": (-72.88, -67.38, 15.7, 22.2, 5.74, 7.46)},
+    CARRIER_RECESS={"touch chip": (-74.4, -65.9, 14.2, 23.7, 2.2)},
+    PI_AT=(95.0, 36.0), PI_USB_V=(2.0, 55.0), PI_PLUG_ROOM=(28.0, 50.0),
+    BACK_HOLES=[
+        # lower row: power, data, EMS
+        ("PWR", -80.0, -53.0, ("bulk", 12.2)),            # GX12 aviation socket
+        ("CAN", -60.0, -53.0, ("bulk", 12.2)),
+        ("RS232 1", -30.0, -53.0, ("dsub", 19.6, 11.6, 25.0)),  # the DE-9 end of a USB-RS232 stick
+        ("RS232 2", 6.0, -53.0, ("dsub", 19.6, 11.6, 25.0)),
+        ("TC", 33.0, -53.0, ("bulk", 16.2)),              # M16 gland: thermocouple wire runs unbroken to the HAT
+        ("ENGINE", 55.0, -53.0, ("bulk", 16.2)),          # M16 gland or GX16: oil, fuel, battery, RPM, gear
+        ("P", 74.0, -53.0, ("bulk", 6.5)),                # pitot and static, M6 bulkhead fittings
+        ("S", 86.0, -53.0, ("bulk", 6.5)),
+        # upper row: the remote display and the outside, then the antennas
+        ("HDMI", -88.0, -31.0, ("slot", 18.0, 10.0)),     # to the remote round display
+        ("USB", -64.0, -31.0, ("slot", 18.0, 10.0)),      # to the remote round display
+        ("EXT", -36.0, -31.0, ("dsub", 18.0, 10.0, 30.0)),  # USB extension, RB-02 remote: panel socket, or the cable
+        ("ETH", -6.0, -31.0, ("slot", 20.0, 16.0)),       # RJ45, to RB-06
+        ("1090", 13.0, -29.0, ("bulk", 6.5)),             # SMA bulkheads, 1/4-36 UNS
+        ("NAV", 30.0, -29.0, ("bulk", 6.5)),
+        ("OGN", 47.0, -29.0, ("bulk", 6.5)),
+        ("GPS", 64.0, -29.0, ("bulk", 6.5)),              # the u-blox receiver on the Pi's UART
+        ("GPS2", 81.0, -29.0, ("bulk", 6.5)),             # the T-Beam's own GNSS
+        ("AUD", 97.0, -29.0, ("bulk", 6.5)),              # 3.5 mm panel jack
+    ],
+    LABEL_AT=(-62.0, 4.0),
+    ROOMS={
+        "5 V converter, Pi line": (-1.0, 47.0, 38.5, 64.0, 16.0),
+        "5 V converter, USB line": (-53.0, -5.0, 38.5, 64.0, 16.0),
+        "GPS receiver": (-90.0, -58.0, 40.0, 62.0, 14.0),
+        "USB hub": (-92.0, -30.0, 22.0, 37.5, 10.0),          # four ports: the list has 11 devices for 8 ports
+        "USB leads and USB-CAN stick": (-92.0, -30.0, -17.0, 22.0, 12.0),
+        "RS-232 stick 1": (-39.0, -21.0, -59.0, -47.0, 50.0),
+        "RS-232 stick 2": (-3.0, 15.0, -59.0, -47.0, 50.0),
+    },
+    CONVERTER_TIES=[(23.0, 45.0, 52.0), (23.0, 58.0, 52.0), (-29.0, 45.0, 52.0), (-29.0, 58.0, 52.0),
+                    (-61.0, 29.75, 66.0), (-74.0, 51.0, 38.0), (-62.0, -12.0, 62.0)],
+    WALL_ROOMS={"T-Beam": (23.0, 56.0, -50.0, 50.0, 24.0)},
+    WALL_TIES=[(39.5, -30.0, 37.0), (39.5, 30.0, 37.0)],
+    VENTS=[(-22.0, 8.0, -8.0, 34.0), (49.0, 70.0, -9.0, 14.5)],
+    VENT_ROWS=(30, 40, 50, 60, 70, 80),
+    ALLOWANCE=650, ALLOWANCE_FOR="converters, T-Beam, GPS, hub, USB options, AHRS and cables",
+    TIES_QTY="16 to 24",
+    EXTRA_HARDWARE=[
+        ("M2.5 hex spacer, male to female, 12 mm + 6 mm thread", 4, "through the USB HAT into the standoffs, carry the Pi"),
+        ("M2.5 hex spacer, male to female, 20 mm + 6 mm thread", 4, "through the Pi, carry the EMS HAT (stack S1)"),
+        ("M2.5 × 5 pan or socket head", 4, "EMS HAT to the spacers"),
+        ("2 × 20 stacking header", 1, "Pi GPIO to the EMS HAT, not through the USB HAT"),
+        ("SMA bulkhead, 6.5 mm, with nut", 5, "1090, NAV, OGN, GPS, GPS2"),
+        ("MCX to SMA pigtail, 15 cm", 2, "the two Nano SDRs"),
+        ("U.FL to SMA pigtail, 20 cm", 3, "T-Beam LoRa and GNSS, GPS receiver"),
+        ("GX12 aviation socket, 12 mm", 2, "PWR, CAN"),
+        ("M16 cable gland", 2, "TC, ENGINE"),
+        ("M6 bulkhead fitting for the pressure tube", 2, "P, S"),
+        ("3.5 mm panel jack and a short lead", 1, "AUD"),
+        ("USB-A panel socket on a short lead, 30 mm screw spacing, or the cable itself", 1, "EXT"),
+    ],
 )
 
 
@@ -523,7 +670,7 @@ CASE_241 = bezel_case(
     ALLOWANCE=20, ALLOWANCE_FOR="cables",
 )
 
-CASES = {c.ROOT: c for c in [CASE_8DP, CASE_625, CASE_55, CASE_7C, CASE_79, CASE_70H, CASE_241]}
+CASES = {c.ROOT: c for c in [CASE_8DP, CASE_625, CASE_55, CASE_7C, CASE_79, CASE_70H, CASE_241, CASE_GLASS_8]}
 
 
 # ---------------------------------------------------------------- round instruments, RB-02
@@ -636,3 +783,238 @@ CASE_133 = bezel_case(
 )
 
 CASES[CASE_133.ROOT] = CASE_133
+
+
+# ---------------------------------------------------------------- RB-01 GlassCockpit, remote round display
+# Display and driver board only: the HDMI and USB cables come from the rectangular unit.
+# The panel: Wisecoco 2.8" round 480 x 480, with touch. Waveshare has no model of it and
+# Wisecoco no drawing: the seller gives 83.88 mm for the module with its touch glass,
+# 73.03 x 76.48 x 2.34 mm for the LCD, 70.13 mm active. The RB01.05 Frontalino agrees: a
+# 85.9 mm recess and a 77 mm bore with a notch to z = -43.3 for the flex.
+# The driver board: 48 x 48 mm from the website model of the RB-01. Its holes are measured
+# on the RB01.05 sled and Distanziali spacers, 42 x 44.9 mm, the fourth by symmetry. Its
+# sockets are as the website draws them, +-2 mm: check them on your board.
+# The board is parallel to the display, component side back. The flex leaves the bottom of
+# the LCD; folded round the bottom edge of the board it reaches the 40-pin socket on the
+# component side with the same face to the contacts as in the RB-01. Standing the board
+# edge-on would twist the 18 mm flex by 90 degrees. HDMI and USB face up into a bay, where
+# 90 degree plugs or adapters turn the cables back through the cap.
+# The shell sits behind the panel like the RB-02 Compact Edition. The screw square is wider
+# than the glass only by a hair, so the glass sits behind the panel inserts.
+def remote_case(**spec):
+    c = Case(**{**dict(
+        KIND="remote",
+        TAPE=1.0, TAPE_SET=0.6,
+        INSERT_M3=(4.0, 6.0), INSERT_M25=(3.6, 5.0),
+        CLEAR_M3=3.4, CSK_M3=6.4,
+        DISPLAY_PARTS={}, PLUG_LEN={}, RELIEF={}, HOOD=None, STEP_FRAME=None,
+        ALLOWANCE=60, ALLOWANCE_FOR="cable ends, adapters and foam",
+    ), **spec})
+    c.Y_GLASS = c.FRONT + c.TAPE_SET
+    c.Y_GLASS_BACK = c.Y_GLASS + c.GLASS_T
+    c.Y_LCD = c.Y_GLASS + c.LCD_DEPTH             # back of the LCD
+    c.Y_DRIVER = c.Y_LCD + c.FOLD_GAP             # driver board, front face
+    c.Y_DRIVER_TOP = c.Y_DRIVER + 1.6             # driver board, component face
+    c.Y_CAP = c.Y_DRIVER_TOP + c.POST_LEN         # cap front face
+    c.SHELL_T = c.Y_CAP
+    c.Y_BACK = c.Y_CAP + c.CAP_T
+    c.BOARD_BACK = c.Y_DRIVER_TOP - c.Y_GLASS     # for the plug rooms, as the other cases
+    c.POCKET_D = c.GLASS_D + 0.8                  # 0.4 mm play round the glass
+    c.WINDOW_D = c.VIEW_D + 1.2
+    hole, half, screw = c.PANEL
+    c.PANEL_SCREWS = [(sx * half, sz * half) for sz in (1, -1) for sx in (-1, 1)]
+    c.CAP_SCREWS = c.PANEL_SCREWS
+    return c
+
+
+_DRIVER_TOP = 18.0                   # z of the plug edge of the driver board
+CASE_GLASS_ROUND = remote_case(
+    ROOT="RB-01/glasscockpit-round", NAME="rb01-glass-round", LABEL="RB-01 GlassCockpit",
+    DISPLAY_NAME='Wisecoco 2.8" round 480 x 480 HDMI kit', COMPUTER="",
+    GLASS_D=83.88, VIEW_D=70.13, GLASS_T=1.8,
+    LCD_D=73.03, LCD_DEPTH=6.0,      # glass front to the back of the LCD, the website model's depth
+    SHELL=(90.0, 90.0, 14.0),        # the RB01.05 Frontalino outline, the same body in the panel layouts
+    FRONT=6.6,                       # front face to the glass pocket: behind the panel inserts
+    WINDOW_FRONT=79.8,               # the window at the panel, just inside the 80.5 mm hole
+    CAP_T=3.0, FOLD_GAP=5.0, POST_LEN=9.2,
+    POST_D=7.0, FINGER_D=6.0,
+    CAVITY_D=79.4,                   # keeps the corners solid round the screw inserts
+    PLUG_BAY=(-26.0, 26.0, 0.0, 42.5),         # the bay above the driver board
+    FPC_BAY=(-14.0, 14.0, -43.0, -20.0),       # the flex round the bottom edge of the board
+    CAP_OPEN=(-24.0, 24.0, 20.5, 41.0),        # the cables leave here
+    DRIVER=(-24.0, 24.0, _DRIVER_TOP - 48.0, _DRIVER_TOP),
+    POSTS=[(sx * 21.0, _DRIVER_TOP - d) for d in (2.05, 46.95) for sx in (-1, 1)],
+    FINGERS=[(sx * 29.0, z) for z in (8.0, -14.0) for sx in (-1, 1)],  # hold the LCD back on foam
+    PANEL=(80.5, 31.125, 3.6),       # as tools/cockpit_layouts.py: fits the RB-01 and RB-02 drilling templates
+    DISPLAY_PARTS={
+        "HDMI": (-11.0, 0.0, _DRIVER_TOP - 7.5, _DRIVER_TOP - 0.5, 3.6, None, "board"),
+        "USB": (6.0, 14.0, _DRIVER_TOP - 6.5, _DRIVER_TOP - 1.5, 2.6, None, "board"),
+        "LCD socket": (-13.0, 13.0, _DRIVER_TOP - 47.0, _DRIVER_TOP - 42.0, 2.2, None, "board"),
+    },
+    # room for the 90 degree plugs: x0, x1, z0, z1, y0, y1
+    PLUG_ROOMS={"HDMI plug": (-16.0, 4.0, _DRIVER_TOP - 0.5, 41.5, 16.0, 29.0),
+                "USB plug": (4.5, 17.0, _DRIVER_TOP - 1.5, 41.5, 18.0, 29.0)},
+    DISPLAY_MASS=50,                 # g, estimated, with the driver board
+)
+CASES[CASE_GLASS_ROUND.ROOT] = CASE_GLASS_ROUND
+
+
+# ---------------------------------------------------------------- RB-01 GlassCockpit with a keypad strip (concept)
+# The GlassCockpit 8" case with a strip along the lower edge of the display: six buttons,
+# one under each soft key of the bottom bar, and a rotary knob on the right. Not printed
+# or fitted. The functions come from ../roastbeef: the six root soft keys of
+# web/RB-01/js/main.js (SIXPACK, 3D, MAP, ENGINE, SWITCH, MENU; commit c5544a09, #167) and
+# the knob's three keys of web/settings/keypad.json (KEYPAD_MAPPING_PREV, TAP, NEXT).
+# The bar spans the 172.82 mm visible width: six equal keys, then the 56 px hide key
+# (56 of 1280 px, 7.56 mm), so the keys are 27.54 mm apart. Behind the strip's front wall a
+# pocket holds a switch board pressed against the panel: 6 x 6 mm tactile switches and an
+# EC11 encoder (M7 bushing), wired through a slot in the panel to a USB keyboard board
+# behind it, which RB-01 reads as a keypad (main/keypad.go). The buttons-to-soft-keys map
+# is not in keypad.json yet: roastbeef docs/tech-debt/top-bottom-bars.md R5.
+_KEY_PITCH = (172.82 - 7.56) / 6
+KEYPAD_GLASS_8 = dict(
+    STRIP=26.0,              # added below the bezel's bottom edge
+    LEDGE=7.0,               # the strip stands this far proud of the bezel front face
+    TOP=-68.5,               # z of the strip's top edge, just under the bezel pocket
+    WALL=2.0,                # front wall of the pocket, the keys and the knob pass through it
+    POCKET=(-86.0, 104.0, -92.0, -70.5),   # x0, x1, z0, z1 of the pocket, open towards the panel
+    KEYS=[(name, round(-172.82 / 2 + _KEY_PITCH * (i + 0.5), 2))
+          for i, name in enumerate(["SIXPACK", "3D", "MAP", "ENGINE", "SWITCH", "MENU"])],
+    KEY_Z=-77.0,             # centre of the key row
+    KEY_CAP=(12.0, 8.0, 2.0),  # w, h, corner radius; stands 3 mm proud of the strip
+    KEY_PLAY=0.5,            # round the cap in its hole
+    SWITCH=(6.0, 6.0, 3.5, 1.5, 3.5),   # tactile switch: w, h, body height, actuator height and diameter
+    KNOB=(94.0, -82.0),      # x, z of the encoder
+    ENCODER=(12.0, 12.0, 6.5),  # EC11 body w, h, height above the board
+    BUSHING=(7.0, 7.0, 7.5),  # M7 bushing: diameter, length, hole in the wall
+    SHAFT=(6.0, 15.0),       # diameter, length beyond the bushing
+    KNOB_CAP=(22.0, 15.0),   # diameter, height
+    BOARD_T=1.6,
+    CABLE=(-30.0, -84.0, 16.0, 6.0),    # x, z, w, h of the cable slot in the panel, behind the board
+)
+CASE_GLASS_8_KEYPAD = bezel_case(**{**vars(CASE_GLASS_8),     # the GlassCockpit 8" case as it is, plus the strip
+                                    "ROOT": "RB-01/glasscockpit-8-keypad", "NAME": "rb01-glass-8-keypad",
+                                    "KEYPAD": KEYPAD_GLASS_8})
+CASES[CASE_GLASS_8_KEYPAD.ROOT] = CASE_GLASS_8_KEYPAD
+
+
+# ---------------------------------------------------------------- RB-01 GlassCockpit 7", narrow, keys and knob (concept)
+# The GlassCockpit unit around the Waveshare 70H-1024600 (the data of CASE_70H), made as
+# narrow as the display allows: the body is the glass and an 8 mm skirt wide, the side
+# flanges 5 mm. The 70H has nothing on its edges: its HDMI adapter board hangs on a 40-pin
+# FPC and rides on the back of the carrier here. The display sits high in the body
+# (POCKET_AT) and the keys and the knob sit inside the body under it, behind the bezel
+# face, with the switch board on the front of the carrier: no slot in the panel, and the
+# body height it needs gives the chassis back the room the narrow width takes away.
+# Same stack, devices and back holes as the 8" unit, rearranged for 190 mm.
+# Soft keys as KEYPAD_GLASS_8, on the 1024 px 70H: the bar spans the 154.58 mm visible
+# width, six equal keys, then the 56 px hide key (8.45 mm), so the keys are 24.36 mm apart.
+_DZ7 = 12.1                          # the display above the centre of the body: an 8 mm skirt at the top
+
+
+def _up(box6, dz=_DZ7):
+    """x0, x1, z0, z1, ... moved up by dz."""
+    x0, x1, z0, z1, *rest = box6
+    return (x0, x1, z0 + dz, z1 + dz, *rest)
+
+
+_VIEW_70H = (154.58, 86.42)
+_KEY_PITCH_7 = (_VIEW_70H[0] - _VIEW_70H[0] * 56 / 1024) / 6
+KEYPAD_GLASS_7 = dict(
+    IN_BODY=True,            # the switch board lies on the carrier front, inside the body
+    STRIP=0.0,               # the bezel does not grow
+    LEDGE=2.5,               # proud of the bezel front, so the encoder body clears the front wall
+    TOP=-40.0,               # z of the ledge's top edge, under the glass (its edge is at -39.4)
+    WALL=2.0,
+    POCKET=(-75.0, 88.0, -64.0, -41.8),   # 2 mm under the display pocket, 2 mm over the carrier screws
+    KEYS=[(name, round(-_VIEW_70H[0] / 2 + _KEY_PITCH_7 * (i + 0.5), 2))
+          for i, name in enumerate(["SIXPACK", "3D", "MAP", "ENGINE", "SWITCH", "MENU"])],
+    KEY_Z=-50.0,
+    KEY_CAP=(12.0, 8.0, 2.0),
+    KEY_PLAY=0.5,
+    SWITCH=(6.0, 6.0, 3.5, 1.5, 3.5),
+    KNOB=(80.0, -54.0),      # right of the keys, under the hide key, 6.4 mm from the last cap
+    ENCODER=(12.0, 12.0, 6.5),
+    BUSHING=(7.0, 7.0, 7.5),
+    SHAFT=(6.0, 15.0),
+    KNOB_CAP=(22.0, 15.0),
+    BOARD_T=1.6,
+    CABLE=None,              # the lead goes through the carrier to the hub
+    LABEL_Z=-71.0,
+)
+CASE_GLASS_7_KEYPAD = bezel_case(
+    ROOT="RB-01/glasscockpit-7-keypad", NAME="rb01-glass-7-keypad", LABEL="RB-01 GlassCockpit",
+    STEP_FRAME=("+x", "+y", "-z", 2.35 + _DZ7, ["CT_CASE"]),
+    DISPLAY_NAME="Waveshare 70H-1024600", COMPUTER="Raspberry Pi 5",
+    GLASS=(173.0, 103.0, 1.0), GLASS_T=1.3, GLASS_AT=(0.0, _DZ7), POCKET_AT=(0.0, _DZ7),
+    POCKET=(173.8, 103.8, 1.4),
+    VIEW=_VIEW_70H, VIEW_AT=(0.0, 2.35 + _DZ7),
+    LCM=_up((-80.3, 83.7, -49.1, 48.5)),
+    DISPLAY_T=4.0,
+    BOARD=[(x, z + _DZ7) for x, z in [(-15.4, -11.9), (30.6, -11.9), (30.6, 39.6), (-15.4, 39.6)]],
+    BOARD_BACK=5.21, DISPLAY_DEPTH=8.21, DISPLAY_MASS=140, DISPLAY_CG=3.0,
+    DISPLAY_BLOCKS={"LCD and touch flex": _up((-15.5, 71.3, -48.9, -9.0, 4.0, 5.3))},
+    DISPLAY_PARTS={
+        "40-pin connector": _up((-6.5, 21.7, 33.5, 38.9, 7.52, None, "board")),
+        "LCD connector": _up((-14.5, 16.5, -10.3, -3.3, 7.52, None, "board")),
+        "touch connector": _up((19.3, 29.7, -10.3, -3.9, 8.21, None, "board")),
+    },
+    CARRIER_OPEN={"40-pin FPC": _up((-8.0, 23.2, 38.0, 48.0)),
+                  "keypad lead": (-30.0, -14.0, -61.0, -53.0)},
+    CARRIER_RECESS={"flex": _up((-17.0, 73.0, -50.5, -7.5, 1.6))},
+    FLANGE=(5.0, 13.0),              # narrow sides: the panel screws go in the top and bottom flanges
+    BODY_MIN=(0.0, 144.0),           # display, keys and knob; the chassis needs it too
+    KEYPAD=KEYPAD_GLASS_7,
+    # carrier to bezel: none along the sides of the keypad pocket, which reaches 6.9 mm from the
+    # edge; the side ones under the AHRS plane, whose edge a countersink at z = 12 would notch
+    CARRIER_SCREWS=[(-80.0, 68.0), (0.0, 68.0), (80.0, 68.0), (90.9, -8.0),
+                    (80.0, -68.0), (0.0, -68.0), (-80.0, -68.0), (-90.9, -8.0)],
+    COVER_SCREWS=[(sx * 88.4, sz * 65.5) for sz in (1, -1) for sx in (-1, 1)],   # in the corners, clear of the rooms
+    STACK=GLASS_STACK,
+    AHRS=(-88.0, -50.0, 2.0, 40.0),
+    PI_AT=(85.0, 40.0), PI_USB_V=(2.0, 55.0), PI_PLUG_ROOM=(28.0, 50.0),
+    BACK_HOLES=[
+        # lower row: power, data, EMS
+        ("PWR", -78.0, -57.0, ("bulk", 12.2)),
+        ("CAN", -60.0, -57.0, ("bulk", 12.2)),
+        ("RS232 1", -33.0, -57.0, ("dsub", 19.6, 11.6, 25.0)),
+        ("RS232 2", 3.0, -57.0, ("dsub", 19.6, 11.6, 25.0)),
+        ("TC", 29.0, -57.0, ("bulk", 16.2)),
+        ("ENGINE", 50.0, -57.0, ("bulk", 16.2)),
+        ("P", 68.0, -57.0, ("bulk", 6.5)),
+        ("S", 80.0, -57.0, ("bulk", 6.5)),
+        # upper row: the remote display and the outside, then the antennas, 14 mm apart
+        ("HDMI", -82.0, -28.0, ("slot", 18.0, 10.0)),
+        ("USB", -60.0, -28.0, ("slot", 18.0, 10.0)),
+        ("EXT", -32.0, -28.0, ("dsub", 18.0, 10.0, 30.0)),
+        ("ETH", -2.0, -28.0, ("slot", 20.0, 16.0)),
+        ("1090", 16.0, -26.0, ("bulk", 6.5)),
+        ("NAV", 30.0, -26.0, ("bulk", 6.5)),
+        ("OGN", 44.0, -26.0, ("bulk", 6.5)),
+        ("GPS", 58.0, -26.0, ("bulk", 6.5)),
+        ("GPS2", 72.0, -26.0, ("bulk", 6.5)),
+        ("AUD", 86.0, -26.0, ("bulk", 6.5)),
+    ],
+    LABEL_AT=(42.0, 31.0),
+    ROOM_LABELS={"USB leads and USB-CAN stick": (0, 8.5), "USB hub": (0, -10)},
+    ROOMS={
+        "5 V converter, Pi line": (-8.0, 40.0, 42.0, 67.5, 16.0),
+        "5 V converter, USB line": (-57.0, -9.0, 42.0, 67.5, 16.0),
+        "GPS receiver": (-82.0, -58.0, 42.0, 64.0, 14.0),
+        "USB hub": (-88.0, -71.0, -15.0, 40.0, 10.0),         # on end: 54 mm long
+        "USB leads and USB-CAN stick": (-69.0, -41.0, -15.0, 40.0, 12.0),
+        "RS-232 stick 1": (-42.0, -24.0, -63.0, -51.0, 50.0),
+        "RS-232 stick 2": (-6.0, 12.0, -63.0, -51.0, 50.0),
+    },
+    CARRIER_ROOMS={"HDMI adapter board": (-48.0, -6.0, 12.0, 38.0, 14.0)},
+    CONVERTER_TIES=[(16.0, 49.0, 54.0), (16.0, 62.0, 54.0), (-33.0, 49.0, 52.0), (-33.0, 62.0, 52.0),
+                    (-79.5, 0.0, 21.0), (-79.5, 28.0, 21.0), (-70.0, 53.0, 30.0), (-55.0, 0.0, 32.0)],
+    WALL_ROOMS={"T-Beam": (23.0, 56.0, -50.0, 50.0, 24.0)},
+    WALL_TIES=[(39.5, -30.0, 37.0), (39.5, 30.0, 37.0)],
+    VENTS=[(-32.0, -2.0, -4.0, 38.0), (39.0, 60.0, -5.0, 18.5)],
+    VENT_ROWS=(30, 40, 50, 60, 70, 80),
+    ALLOWANCE=650, ALLOWANCE_FOR="converters, T-Beam, GPS, hub, USB options, AHRS and cables",
+    TIES_QTY="16 to 24",
+    EXTRA_HARDWARE=CASE_GLASS_8.EXTRA_HARDWARE,
+)
+CASES[CASE_GLASS_7_KEYPAD.ROOT] = CASE_GLASS_7_KEYPAD
