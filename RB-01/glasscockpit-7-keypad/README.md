@@ -13,10 +13,13 @@ allows, with six buttons and a rotary knob under the screen.
 
 | | 7" narrow, keys and knob | [8" unit](../glasscockpit-8/) | [8" with keypad strip](../glasscockpit-8-keypad/) |
 |---|---:|---:|---:|
-| Bezel, w × h | **199.8 × 170 mm** | 236.8 × 161.8 mm | 236.8 × 187.8 mm |
-| Panel cut-out | **190.8 × 145 mm** | 211.8 × 136.8 mm | 211.8 × 136.8 mm and a cable slot |
+| Bezel, w × h | **199.8 × 156.8 mm** | 220.8 × 155.8 mm | 220.8 × 174.3 mm |
+| Panel cut-out | **190.8 × 137.8 mm** | 211.8 × 136.8 mm | 211.8 × 136.8 mm and a cable slot |
 | Depth behind the bezel front | 94.2 mm | 95.9 mm | 95.9 mm |
-| Unit mass, with the 650 g allowance | 1438 g | 1712 g | 1772 g |
+| Unit mass, with the 650 g allowance | 1413 g | 1692 g | 1732 g |
+
+Without a bezel, its larger carrier screwed by a flange to the back of the panel, behind a
+window with the keys and the knob through it: [7" unit, behind the panel](../glasscockpit-7-keypad-rear-mount/).
 
 - **Six buttons, one under each soft key.** The same six root soft keys as the
   [8" keypad strip](../glasscockpit-8-keypad/): SIXPACK, 3D, MAP, ENGINE, SWITCH and MENU
@@ -47,27 +50,31 @@ allows, with six buttons and a rotary knob under the screen.
 - **Why the 70H.** It has nothing on its edges: its HDMI adapter board comes apart on a
   40-pin FPC, so no plug bay widens the case. (The Waveshare 7inch HDMI LCD (C) has its
   HDMI socket on the right edge and needs a body at least 197 mm wide.) The body is the
-  glass plus the 8 mm skirt, 189.8 mm, and the side flanges are 5 mm, so the panel screws
-  go in the top and bottom flanges only.
+  glass plus the 8 mm skirt, 189.8 mm. The front is that of every rectangular GlassCockpit:
+  5 mm side flanges, so the panel screws go in the top and bottom flanges only, and 10 mm
+  top and bottom flanges with M3 (or #6) flat heads, 4.5 mm from the edge of the cut-out.
 - **The keys are inside the body.** The display sits high in the body, with the usual
   8 mm skirt at the top. Under it, a pocket in the bezel skirt holds the switch board,
-  lying on the front of the carrier: 6 × 6 mm tactile switches and the encoder, 2 mm
-  under the display pocket. The key caps (12 × 8 mm) pass through a 2 mm front wall with
-  0.5 mm of play; the encoder's M7 bushing passes through a 7.5 mm hole. A ledge 2.5 mm
+  lying on the front of the carrier: 6 × 6 mm tactile switches and the encoder on one line,
+  2 mm under the display pocket. The pocket is 15 mm tall, the encoder and 1.5 mm round
+  it. The key caps (10 × 6 mm) pass through a 2 mm front wall with 0.5 mm of play; the
+  encoder's M7 bushing passes through a 7.5 mm hole and takes a 15 mm knob. A ledge 2.5 mm
   proud of the bezel, from just under the glass to the bottom edge, gives the encoder body
   room behind the front wall. There is no slot in the panel: the lead goes back through
   an opening in the carrier.
-- **The body height pays twice.** The display and the keypad need 144 mm, and the chassis
+- **The body height pays twice.** The display and the keypad need 136.8 mm, and the chassis
   behind uses all of it to take back the room the narrow width removes. The stack, the
-  converters, the GPS, the hub, the T-Beam on the left wall, the RS-232 sticks and all 18
+  converters, the GPS, the hub, the T-Beam on the left wall, the RS-232 sticks and all 17
   back holes of the 8" unit are there, rearranged:
   - the USB hub stands on end at the left, beside the USB leads and the USB-CAN stick;
-  - the GPS, the two 5 V converters and the stack's top plugs share the top band;
+  - the GPS, the two 5 V converters and the stack's top plugs share the top band, at the
+    back; in front of them, above the EMS HAT, a 30 × 30 × 10 mm fan hangs inside the top
+    wall and blows out through its own grille;
   - the SMA bulkheads are 14 mm apart instead of 17;
   - the 70H's HDMI adapter board rides on the back of the carrier, left of the EMS HAT
     parts, tied through the honeycomb, close to where its FPC comes through the carrier.
-- **Panel screws.** The bottom row passes through the ledge: those three need M4 × 16
-  instead of M4 × 12.
+- **Panel screws.** The bottom row passes through the ledge: those three need M3 × 16
+  (or #6) instead of M3 × 12.
 - **The carrier screws** avoid the sides of the keypad pocket, which reaches 6.9 mm from
   the right edge: three at the top, three at the bottom, and one on each side, below the
   AHRS plane. The rear cover screws are in the corners, clear of the GPS and the back
@@ -78,7 +85,7 @@ allows, with six buttons and a rotary knob under the screen.
 - **The buttons do not open their pages yet**, as on the 8" keypad strip: `keypad.json`
   has no keys mapped to the soft key slots (roastbeef `docs/tech-debt/top-bottom-bars.md`,
   requirement R5). The knob works with today's map.
-- **The switch board is not designed.** The pocket takes a 162 × 21 mm board, 1.6 mm thick,
+- **The switch board is not designed.** The pocket takes a 162 × 14 mm board, 1.6 mm thick,
   with 3.5 mm switches and an EC11 encoder. With no room for a separate USB keyboard board,
   it needs its own USB keyboard controller (an RP2040, for example) and a lead to the hub.
   That makes 12 USB devices on the 8 ports the 8" unit already counts 11 for. Nothing
@@ -104,7 +111,9 @@ tools/check.sh
 ```
 
 The check against Waveshare's 3D model of the 70H (the CT shell model, without the
-shell) found no overlap on 2026-11-13.
+shell) found no overlap on 2026-11-13. On 2026-11-29 the body became 7.2 mm lower and the display moved
+3.6 mm down in it, with its data and the carrier openings: the check has not been run
+again since, as the model was not at hand.
 
 ![The unit at an angle](images/keypad-angle.png)
 
@@ -115,11 +124,11 @@ shell) found no overlap on 2026-11-13.
 
 | Part | On the bed | Size on the bed (mm) | Mass in PC | File |
 |---|---|---|---:|---|
-| Bezel | front face down | 200 × 170 × 11 | 126 g | [rb01-glass-7-keypad-bezel.stl](files/rb01-glass-7-keypad-bezel.stl) (503 KB) |
-| Carrier | front face down | 190 × 144 × 9 | 135 g | [rb01-glass-7-keypad-carrier.stl](files/rb01-glass-7-keypad-carrier.stl) (768 KB) |
-| Rear cover | back face down | 190 × 144 × 78 | 240 g | [rb01-glass-7-keypad-rear-cover.stl](files/rb01-glass-7-keypad-rear-cover.stl) (2.9 MB) |
+| Bezel | front face down | 200 × 157 × 11 | 113 g | [rb01-glass-7-keypad-bezel.stl](files/rb01-glass-7-keypad-bezel.stl) (503 KB) |
+| Carrier | front face down | 190 × 137 × 9 | 132 g | [rb01-glass-7-keypad-carrier.stl](files/rb01-glass-7-keypad-carrier.stl) (716 KB) |
+| Rear cover | back face down | 190 × 137 × 78 | 232 g | [rb01-glass-7-keypad-rear-cover.stl](files/rb01-glass-7-keypad-rear-cover.stl) (2.7 MB) |
 
-The parts print without supports, placed as exported. The bezel needs a bed of at least 203 × 173 mm. Masses are for solid polycarbonate; the honeycomb is already thin solid walls (1.6 mm, four 0.4 mm lines): 174 cells in the carrier, 9 open vent cells in the rear cover and 204 vents in its top and bottom walls.
+The parts print without supports, placed as exported. The bezel needs a bed of at least 203 × 160 mm. Masses are for solid polycarbonate; the honeycomb is already thin solid walls (1.6 mm, four 0.4 mm lines): 158 cells in the carrier, 9 open vent cells in the rear cover, 192 vents in its top and bottom walls and a grille for the 30 mm fan in the top wall.
 
 <img src="images/exploded-front.png" alt="Exploded view from the front: bezel, display, honeycomb carrier, Raspberry Pi 5, rear cover">
 
@@ -135,7 +144,7 @@ The parts print without supports, placed as exported. The bezel needs a bed of a
 
 | Item | Qty | Where |
 |---|---:|---|
-| M3 heat-set insert, 5.7 mm long, for a 4 mm hole | 12 | bezel skirt (8), carrier corners (4) |
+| M3 heat-set insert, 5.7 mm long, for a 4 mm hole | 12 | bezel skirt (8), back of the carrier corners (4) |
 | M2.5 heat-set insert, 4 mm long, for a 3.6 mm hole | 4 | rear cover standoffs |
 | M3 × 12 flat head, ISO 10642 | 8 | carrier to bezel |
 | M3 × 10 socket head, ISO 4762 | 4 | rear cover to carrier, inside the columns (2.5 mm hex key) |
@@ -146,33 +155,39 @@ The parts print without supports, placed as exported. The bezel needs a bed of a
 | SMA bulkhead, 6.5 mm, with nut | 5 | 1090, NAV, OGN, GPS, GPS2 |
 | MCX to SMA pigtail, 15 cm | 2 | the two Nano SDRs |
 | U.FL to SMA pigtail, 20 cm | 3 | T-Beam LoRa and GNSS, GPS receiver |
-| GX12 aviation socket, 12 mm | 2 | PWR, CAN |
-| M16 cable gland | 2 | TC, ENGINE |
+| M12 cable gland, IP68, for 3 to 6.5 mm cable | 2 | PWR, CAN |
+| M16 cable gland, IP68, for 4.5 to 10 mm cable | 3 | RS232, TC, ENGINE |
+| Deutsch DT04-2P receptacle, W2P wedgelock, size 16 pins, on a 15 cm 2-core lead, 1 mm² | 1 | PWR: 1 = +12 V, 2 = ground. Aircraft side: DT06-2S plug, W2S wedgelock |
+| Deutsch DT04-4P receptacle, W4P wedgelock, size 16 pins, on a 15 cm shielded twisted-pair lead | 1 | CAN: 1 = CAN H, 2 = CAN L, 3 = ground, 4 = shield. Aircraft side: DT06-4S, W4S |
+| Deutsch DT04-6P receptacle, W6P wedgelock, size 16 pins, on a 15 cm 6-core lead to two DE-9 female plugs with side-exit hoods | 1 | RS232: 1-3 = TX, RX, ground of stick 1; 4-6 the same for stick 2. Aircraft side: DT06-6S, W6S |
+| Deutsch DTM04-12PA receptacle, WM-12P wedgelock, size 20 pins, on a 15 cm 12-core lead to the EMS HAT | 1 | ENGINE: pins as the RB01HAT wiring list. Aircraft side: DTM06-12SA, WM-12S |
 | M6 bulkhead fitting for the pressure tube | 2 | P, S |
 | 3.5 mm panel jack and a short lead | 1 | AUD |
 | USB-A panel socket on a short lead, 30 mm screw spacing, or the cable itself | 1 | EXT |
-| M4 × 12 flat head, ISO 10642 (or #8), with nylon-insert lock nuts | 6 | bezel to the panel, up to 3 mm of panel |
+| Fan, 5 V, 30 × 30 × 10 mm, 24 mm screw spacing | 1 | inside the top wall of the rear cover, blowing out |
+| M3 × 16 pan head with a nut | 4 | fan to the top wall |
+| M3 × 12 flat head, ISO 10642 (or #6), with nylon-insert lock nuts | 6 | bezel to the panel, up to 3 mm of panel |
 | Closed-cell foam tape, 1 mm, silicone or EPDM rated above 100 °C | 0.5 m × 3 mm, 0.5 m × 5 mm | on the bezel lip round the window; on the carrier's flat strips behind the display |
 | Epoxy rated above 100 °C | a few grams | AHRS board on the AHRS plane |
 | Tie-wraps, 2.5 mm, heat-stabilised, rated 105 °C | 16 to 24 | cables at the back holes, converters, hub, GPS and T-Beam |
 
 ## Panel cut-out
 
-190.8 × 145 mm with 6.5 mm corners, and 6 holes of 4.4 mm at x = ±90.9 and 0, z = ±78.5 mm from the centre of the cut-out. The case slides in from the front and the bezel (199.8 × 170 mm) covers the edge. Drawing 1:1, layers CUT and BEZEL: [rb01-glass-7-keypad-panel-cutout.dxf](files/rb01-glass-7-keypad-panel-cutout.dxf)
+190.8 × 137.8 mm with 6.5 mm corners, and 6 holes of 3.6 mm at x = ±90.9 and 0, z = ±73.4 mm from the centre of the cut-out. The case slides in from the front and the bezel (199.8 × 156.8 mm) covers the edge. Drawing 1:1, layers CUT and BEZEL: [rb01-glass-7-keypad-panel-cutout.dxf](files/rb01-glass-7-keypad-panel-cutout.dxf)
 
 ## Load check, -3 to +6 G
 
-Static loads for the whole unit, 1438 g: display 140 g, Pi 5 with cooler 70 g, USB HAT 17 g, EMS HAT 60 g, printed parts 501 g in PC, 650 g for converters, T-Beam, GPS, hub, USB options, AHRS and cables. Every load is taken as if it acted in the worst direction for that part.
+Static loads for the whole unit, 1414 g: display 140 g, Pi 5 with cooler 70 g, USB HAT 17 g, EMS HAT 60 g, printed parts 477 g in PC, 650 g for converters, T-Beam, GPS, hub, USB options, AHRS and cables. Every load is taken as if it acted in the worst direction for that part.
 
 | | +6 G | -3 G |
 |---|---:|---:|
-| Unit weight × G | 85 N | 42 N |
-| Shear on each M4 panel screw | 14.1 N | 7.1 N |
-| Pull on each screw of the top or bottom row, from the overhang behind the panel | 7.3 N | 3.6 N |
+| Unit weight × G | 83 N | 42 N |
+| Shear on each M3 panel screw | 13.9 N | 6.9 N |
+| Pull on each screw of the top or bottom row, from the overhang behind the panel | 7.7 N | 3.9 N |
 | Display on the bezel pocket wall | 8 N | 4 N |
 | Pull on each carrier insert, display pushed back | 2.0 N | 1.0 N |
 | Bending at the root of each standoff, the whole stack on four | 2.1 MPa | 1.1 MPa |
-| Pull on each rear cover screw, from the weight the cover carries | 9.1 N | 4.5 N |
+| Pull on each rear cover screw, from the weight the cover carries | 9.5 N | 4.8 N |
 
 Each load is a few newtons, against the hundreds of newtons an M3 heat-set insert holds and the tens of MPa printed PC or PA-CF takes across its layers at 100 °C. Shock and vibration are what remain: the display is clamped on foam and backed by the honeycomb, every screw goes into brass, and the cables are tied at the back holes so their plugs carry no load.
 

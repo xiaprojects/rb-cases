@@ -16,7 +16,7 @@ along the lower edge of the display: six buttons and one rotary knob.
   switches the bar to LEFT PNL, RIGHT PNL, TOP BAR, FULL SCR, ALERTS and BACK. Each
   button sits under its key: the bar spans the 172.82 mm visible width, six equal keys
   and then the hide key (56 of 1280 px), so the buttons are 27.54 mm apart.
-- **One knob on the right.** An EC11 encoder with a push switch: turn for previous and
+- **One knob on the right.** An EC11 encoder with a push switch and a 15 mm knob: turn for previous and
   next, press for tap. Those are the three keys of `web/settings/keypad.json`
   (`KEYPAD_MAPPING_PREV`, `KEYPAD_MAPPING_TAP`, `KEYPAD_MAPPING_NEXT`), which RB-01 already
   reads from any USB device whose name contains `keyboard` (`main/keypad.go`).
@@ -36,19 +36,23 @@ along the lower edge of the display: six buttons and one rotary knob.
 
 ## Design
 
-- **The strip is part of the bezel.** The bezel grows 26 mm downwards, and across its
+- **The strip is part of the bezel.** The bezel grows 18.5 mm downwards, and across its
   whole width a ledge stands 7 mm proud of the bezel front, from just under the display
-  pocket to the new bottom edge. The carrier and the rear cover are those of the
-  GlassCockpit 8" unit.
+  pocket to the new bottom edge. The rest is the GlassCockpit 8" unit: its narrow front
+  (5 mm side flanges, 220.8 mm wide), its carrier, and its rear cover with the room for
+  the fan at the top. The whole unit takes 220.8 × 174.3 mm of panel, against
+  236.8 × 187.8 mm with the first strip.
 - **A pocket behind the keys.** The ledge is hollow towards the panel, behind a 2 mm
   front wall. A switch board lies in it against the panel: six 6 × 6 mm tactile switches
-  and the encoder. The key caps (12 × 8 mm) pass through the front wall with 0.5 mm of
-  play and stand 3 mm proud; the encoder's M7 bushing passes through a 7.5 mm hole.
+  and the encoder, all on one line, so the pocket is only 15 mm tall, the encoder and
+  1.5 mm round it. The key caps (10 × 6 mm) pass through the front wall with 0.5 mm of
+  play and stand 3 mm proud; the encoder's M7 bushing passes through a 7.5 mm hole and
+  takes a 15 mm knob. The function names go above the keys, on the bezel face.
 - **Wiring through the panel.** A 16 × 6 mm slot in the panel behind the board takes the
   cable to a small USB keyboard board inside the case, which plugs into the USB hub. The
   slot is a second drawing, [rb01-glass-8-keypad-keypad-cable-slot.dxf](files/rb01-glass-8-keypad-keypad-cable-slot.dxf).
 - **Panel screws.** The bottom row moves into the strip, below the keys, and the screws
-  there pass through the ledge: they need M4 × 25 instead of M4 × 12.
+  there pass through the ledge: they need M3 × 20 (or #6) instead of M3 × 12.
 
 ## What is not done
 
@@ -59,7 +63,6 @@ along the lower edge of the display: six buttons and one rotary knob.
 - **The switch board and the USB keyboard board are not designed.** The pocket is sized
   for a 1.6 mm board with 3.5 mm switches and an EC11 encoder; nothing retains the key
   caps yet.
-- **No KiCad template** has been generated for this design.
 - **Not printed or fitted:** wall thicknesses round the pocket (2 mm at the front, 2 mm at
   the top) are untested for stiffness and for 100 °C.
 
@@ -83,11 +86,11 @@ tools/check.sh
 
 | Part | On the bed | Size on the bed (mm) | Mass in PC | File |
 |---|---|---|---:|---|
-| Bezel | front face down | 237 × 188 × 17 | 187 g | [rb01-glass-8-keypad-bezel.stl](files/rb01-glass-8-keypad-bezel.stl) (504 KB) |
+| Bezel | front face down | 221 × 174 × 17 | 147 g | [rb01-glass-8-keypad-bezel.stl](files/rb01-glass-8-keypad-bezel.stl) (507 KB) |
 | Carrier | front face down | 211 × 136 × 9 | 125 g | [rb01-glass-8-keypad-carrier.stl](files/rb01-glass-8-keypad-carrier.stl) (655 KB) |
-| Rear cover | back face down | 211 × 136 × 78 | 258 g | [rb01-glass-8-keypad-rear-cover.stl](files/rb01-glass-8-keypad-rear-cover.stl) (3.0 MB) |
+| Rear cover | back face down | 211 × 136 × 78 | 259 g | [rb01-glass-8-keypad-rear-cover.stl](files/rb01-glass-8-keypad-rear-cover.stl) (2.7 MB) |
 
-The parts print without supports, placed as exported. The bezel needs a bed of at least 240 × 191 mm. Masses are for solid polycarbonate; the honeycomb is already thin solid walls (1.6 mm, four 0.4 mm lines): 90 cells in the carrier, 8 open vent cells in the rear cover and 228 vents in its top and bottom walls.
+The parts print without supports, placed as exported. The bezel needs a bed of at least 224 × 177 mm. Masses are for solid polycarbonate; the honeycomb is already thin solid walls (1.6 mm, four 0.4 mm lines): 90 cells in the carrier, 8 open vent cells in the rear cover, 216 vents in its top and bottom walls and a grille for the 30 mm fan in the top wall.
 
 <img src="images/exploded-front.png" alt="Exploded view from the front: bezel, display, honeycomb carrier, Raspberry Pi 5, rear cover">
 
@@ -103,7 +106,7 @@ The parts print without supports, placed as exported. The bezel needs a bed of a
 
 | Item | Qty | Where |
 |---|---:|---|
-| M3 heat-set insert, 5.7 mm long, for a 4 mm hole | 12 | bezel skirt (8), carrier corners (4) |
+| M3 heat-set insert, 5.7 mm long, for a 4 mm hole | 12 | bezel skirt (8), back of the carrier corners (4) |
 | M2.5 heat-set insert, 4 mm long, for a 3.6 mm hole | 4 | rear cover standoffs |
 | M3 × 12 flat head, ISO 10642 | 8 | carrier to bezel |
 | M3 × 10 socket head, ISO 4762 | 4 | rear cover to carrier, inside the columns (2.5 mm hex key) |
@@ -114,29 +117,35 @@ The parts print without supports, placed as exported. The bezel needs a bed of a
 | SMA bulkhead, 6.5 mm, with nut | 5 | 1090, NAV, OGN, GPS, GPS2 |
 | MCX to SMA pigtail, 15 cm | 2 | the two Nano SDRs |
 | U.FL to SMA pigtail, 20 cm | 3 | T-Beam LoRa and GNSS, GPS receiver |
-| GX12 aviation socket, 12 mm | 2 | PWR, CAN |
-| M16 cable gland | 2 | TC, ENGINE |
+| M12 cable gland, IP68, for 3 to 6.5 mm cable | 2 | PWR, CAN |
+| M16 cable gland, IP68, for 4.5 to 10 mm cable | 3 | RS232, TC, ENGINE |
+| Deutsch DT04-2P receptacle, W2P wedgelock, size 16 pins, on a 15 cm 2-core lead, 1 mm² | 1 | PWR: 1 = +12 V, 2 = ground. Aircraft side: DT06-2S plug, W2S wedgelock |
+| Deutsch DT04-4P receptacle, W4P wedgelock, size 16 pins, on a 15 cm shielded twisted-pair lead | 1 | CAN: 1 = CAN H, 2 = CAN L, 3 = ground, 4 = shield. Aircraft side: DT06-4S, W4S |
+| Deutsch DT04-6P receptacle, W6P wedgelock, size 16 pins, on a 15 cm 6-core lead to two DE-9 female plugs with side-exit hoods | 1 | RS232: 1-3 = TX, RX, ground of stick 1; 4-6 the same for stick 2. Aircraft side: DT06-6S, W6S |
+| Deutsch DTM04-12PA receptacle, WM-12P wedgelock, size 20 pins, on a 15 cm 12-core lead to the EMS HAT | 1 | ENGINE: pins as the RB01HAT wiring list. Aircraft side: DTM06-12SA, WM-12S |
 | M6 bulkhead fitting for the pressure tube | 2 | P, S |
 | 3.5 mm panel jack and a short lead | 1 | AUD |
 | USB-A panel socket on a short lead, 30 mm screw spacing, or the cable itself | 1 | EXT |
-| M4 × 12 flat head, ISO 10642 (or #8), with nylon-insert lock nuts | 6 | bezel to the panel, up to 3 mm of panel |
+| Fan, 5 V, 30 × 30 × 10 mm, 24 mm screw spacing | 1 | inside the top wall of the rear cover, blowing out |
+| M3 × 16 pan head with a nut | 4 | fan to the top wall |
+| M3 × 12 flat head, ISO 10642 (or #6), with nylon-insert lock nuts | 6 | bezel to the panel, up to 3 mm of panel |
 | Closed-cell foam tape, 1 mm, silicone or EPDM rated above 100 °C | 0.6 m × 3 mm, 0.6 m × 5 mm | on the bezel lip round the window; on the carrier's flat strips behind the display |
 | Epoxy rated above 100 °C | a few grams | AHRS board on the AHRS plane |
 | Tie-wraps, 2.5 mm, heat-stabilised, rated 105 °C | 16 to 24 | cables at the back holes, converters, hub, GPS and T-Beam |
 
 ## Panel cut-out
 
-211.8 × 136.8 mm with 6.5 mm corners, and 6 holes of 4.4 mm at x = ±111.9 and 0, z = ±100.4 and ±74.4 mm from the centre of the cut-out. The case slides in from the front and the bezel (236.8 × 187.8 mm) covers the edge. Drawing 1:1, layers CUT and BEZEL: [rb01-glass-8-keypad-panel-cutout.dxf](files/rb01-glass-8-keypad-panel-cutout.dxf)
+211.8 × 136.8 mm with 6.5 mm corners, and 6 holes of 3.6 mm at x = ±101.4 and 0, z = ±91.4 and ±72.9 mm from the centre of the cut-out. The case slides in from the front and the bezel (220.8 × 174.3 mm) covers the edge. Drawing 1:1, layers CUT and BEZEL: [rb01-glass-8-keypad-panel-cutout.dxf](files/rb01-glass-8-keypad-panel-cutout.dxf)
 
 ## Load check, -3 to +6 G
 
-Static loads for the whole unit, 1772 g: display 406 g, Pi 5 with cooler 70 g, USB HAT 17 g, EMS HAT 60 g, printed parts 569 g in PC, 650 g for converters, T-Beam, GPS, hub, USB options, AHRS and cables. Every load is taken as if it acted in the worst direction for that part.
+Static loads for the whole unit, 1733 g: display 406 g, Pi 5 with cooler 70 g, USB HAT 17 g, EMS HAT 60 g, printed parts 530 g in PC, 650 g for converters, T-Beam, GPS, hub, USB options, AHRS and cables. Every load is taken as if it acted in the worst direction for that part.
 
 | | +6 G | -3 G |
 |---|---:|---:|
-| Unit weight × G | 104 N | 52 N |
-| Shear on each M4 panel screw | 17.4 N | 8.7 N |
-| Pull on each screw of the top or bottom row, from the overhang behind the panel | 12.1 N | 6.1 N |
+| Unit weight × G | 102 N | 51 N |
+| Shear on each M3 panel screw | 17.0 N | 8.5 N |
+| Pull on each screw of the top or bottom row, from the overhang behind the panel | 13.4 N | 6.7 N |
 | Display on the bezel pocket wall | 24 N | 12 N |
 | Pull on each carrier insert, display pushed back | 3.9 N | 2.0 N |
 | Bending at the root of each standoff, the whole stack on four | 2.1 MPa | 1.1 MPa |
@@ -146,3 +155,22 @@ Each load is a few newtons, against the hundreds of newtons an M3 heat-set inser
 
 FreeCAD model, assembled, with reference blocks for the display, the Pi and an AHRS board, the stack and the room for each device: [rb01-glass-8-keypad-case.FCStd](files/rb01-glass-8-keypad-case.FCStd)
 <!-- END parts -->
+
+<!-- BEGIN kicad: generated by tools/kicad_templates.py, do not edit by hand -->
+## KiCad board template
+
+A KiCad project as the starting point for your own electronics.
+
+<img src="images/kicad-rb01-glass-8-keypad-ahrs-board.svg" alt="Waveshare 8DP-CAPLCD printed case: AHRS board">
+
+[kicad/rb01-glass-8-keypad-ahrs-board/rb01-glass-8-keypad-ahrs-board.kicad_pro](kicad/rb01-glass-8-keypad-ahrs-board/rb01-glass-8-keypad-ahrs-board.kicad_pro): A 36 x 27 mm IMU board for the AHRS plane of the carrier, glued flat.
+
+- Seen from behind, the component side; up is up on the instrument, as the arrow on the plane.
+- Outline = the AHRS plane between its engraved marks, 1 mm inside its sides: a 25.4 mm breakout fits too.
+- No mounting holes: glue the board flat with an epoxy rated above 100 °C, edges square to the arrow.
+- Parts up to 16 mm tall clear the rear cover and the T-Beam above the plane.
+- Wire it to the Pi GPIO, I2C bus 1: 3.3 V pin 1, SDA pin 3, SCL pin 5, GND pin 6. The RB software finds ICM-20948 and MPU-9250 family IMUs at 0x68 and BMP280/388/390 baros at 0x76 or 0x77.
+- The plane is parallel to the panel; set the sensor orientation in the AHRS calibration of the RB software.
+- Dwgs.User shows the carrier cut 0.5 mm in front of its back face, round the AHRS plane.
+
+<!-- END kicad -->

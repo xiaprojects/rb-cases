@@ -2,11 +2,11 @@
 	(version 20250114)
 	(generator "eeschema")
 	(generator_version "9.0")
-	(uuid "5ac95c6b-f517-4e5f-8aea-e879082809f9")
+	(uuid "ba95728d-b6d1-4390-9dd0-07b2825721d7")
 	(paper "A4")
 	(title_block
 		(title "Waveshare 8DP-CAPLCD printed case: AHRS board")
-		(date "2026-11-13")
+		(date "2026-11-29")
 		(rev "1")
 		(company "RB-Avionics")
 		(comment 1 "Board template for RB-01/glasscockpit-8")
@@ -22,7 +22,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "1ad2315e-fac1-4c8f-86eb-73363c778c59")
+		(uuid "a4792246-3add-43b3-9549-601b724cb95c")
 	)
 	(sheet_instances
 		(path "/"

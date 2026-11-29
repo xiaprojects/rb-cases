@@ -2,11 +2,11 @@
 	(version 20250114)
 	(generator "eeschema")
 	(generator_version "9.0")
-	(uuid "b0a50ded-937d-4c69-b698-7d24269d9c9a")
+	(uuid "a2b4e682-08c8-47af-aa55-de68963c67e4")
 	(paper "A4")
 	(title_block
 		(title "Waveshare 70H-1024600 printed case: AHRS board")
-		(date "2026-11-13")
+		(date "2026-11-29")
 		(rev "1")
 		(company "RB-Avionics")
 		(comment 1 "Board template for RB-01/glasscockpit-7-keypad")
@@ -22,7 +22,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "e16f8381-20f0-4e99-a6cc-c6104132a190")
+		(uuid "f8a6148f-0397-4e10-8462-f93fbb39a6f7")
 	)
 	(sheet_instances
 		(path "/"

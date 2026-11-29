@@ -20,6 +20,8 @@ RB-xx/                        one folder per product; README.md lists its design
 RB-Cockpits/<cockpit>/        generated simulator panels: STL tiles, DXF, FCStd, layout SVG
 RB-06/printed-case-*/, RB-02/printed-case-*/, RB-02/round-case-*/, RB-01/glasscockpit-*/
                               generated display cases: STL parts, FCStd, cut-out DXF, PNG views
+RB-04/ems-box/                the round RB-01 without its display, shorter: STL, FCStd, drilling DXF, PNG views,
+                              generated from the RB-01/3d-synthview-* STLs; the Sfiato is linked from there
 RB-01/f-16-sidestick-grip/    third-party joystick grip: FCStd, STL parts and views generated from its STEP
 README.md                     public index: products table and designs table
 LICENSE.md                    license of every RB-Avionics design
@@ -30,6 +32,7 @@ tools/display_case_layouts.py display case dimensions, one Case per folder, shar
 tools/display_cases.py        FreeCAD generator of the display cases
 tools/step_check.py           checks a display case against the display's STEP model
 tools/joystick_grip.py        FreeCAD generator of the F-16 sidestick grip
+tools/round_box.py            FreeCAD generator of the RB-04 EMS box from the RB-01 round case STLs
 tools/freecad_render.py       z-buffer PNG renderer shared by the FreeCAD generators
 tools/kicad_templates.py      KiCad generator of every design's board template
 tools/stl_slice.py            STL section helper used by the KiCad generator
@@ -126,6 +129,12 @@ the round 1.75" case and the RB-01 GlassCockpit 8" unit and remote round display
    STEP model: `RB_ONLY=<folder> STEP=<model.stp> freecad.cmd tools/step_check.py`.
    The models are Waveshare's: they stay out of the repo, under `$HOME`.
 
+Rebuild the RB-04 EMS box (about a minute): `freecad.cmd tools/round_box.py` from the repo
+root, look at the three PNGs in `RB-04/ems-box/images/`, then `tools/check.sh`. It shortens the
+RB-01 Ogiva and Base A and fuses the Flangia into the front cover; the RB-01 STLs stay as
+published. It stops if two parts, or a part and the converter's or the plugs' room, overlap
+beyond the fits the RB-01 parts have with each other.
+
 Rebuild the F-16 sidestick grip (about a minute):
 
 1. `freecad.cmd tools/joystick_grip.py` from the repo root. `files/Viper_Stick_assem.STEP`
@@ -220,6 +229,19 @@ both indexes, every file and image referenced from its design README, every
   on its PCIe ribbon and USB-C, which its STEP model omits. That needs `dtparam=pciex1`, and
   the stack stands component faces to the front (`STACK` in the layouts mirrors `pi_xz`).
   The list of USB devices is 11 for 8 ports: a four-port hub, no spare.
+- Rectangular RB-01 GlassCockpit units share `GLASS_FRONT` (5 mm side flanges, 10 mm top and
+  bottom, M3 or #6 panel screws 4.5 mm from the cut-out edge: the narrowest front, the body is
+  unchanged) and `GLASS_FAN` (30 x 30 x 10 mm fan inside the rear cover's top wall, above the
+  EMS HAT, near the carrier). Their keypads use 10 x 6 mm caps and a 15 mm knob on one line.
+- GlassCockpit power and data use Deutsch receptacles on 15 cm pigtails through IP68 glands
+  (`GLASS_DEUTSCH`: PWR DT04-2P and CAN DT04-4P in M12 glands, RS232 DT04-6P and ENGINE
+  DTM04-12PA in M16 glands; pins on the case side). Flange receptacles do not fit the back:
+  a DT 6-way or DTM 12-way flange is 55 x 35 mm (TE customer drawings). TC stays a plain gland.
+- `glasscockpit-*-rear-mount` are the same units without a bezel (`GLASS_REAR`, `MOUNT="rear"`): a
+  window in the panel, the carrier larger than the body: an 8 mm flange (`CARRIER_FLANGE`, 8 mm
+  thick, then 45 degrees in) screwed to the back of the panel with M3 into inserts, the carrier
+  printed back face down (AHRS plane flush). The
+  build function builds no Bezel and draws a reference panel in the views.
 - RB-01 GlassCockpit 7" (`glasscockpit-7-keypad`, concept): the 70H sits off centre, high in
   the body (`POCKET_AT`, every display coordinate moved by `_DZ7`), so the keys and knob fit
   inside the body under it, the switch board on the carrier front (`KEYPAD` `IN_BODY`).

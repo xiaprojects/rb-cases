@@ -1,0 +1,21 @@
+RB-01/glasscockpit-8: bezel
+RB-01/glasscockpit-8: carrier
+RB-01/glasscockpit-8: rear cover
+RB-01/glasscockpit-8: clearance check
+rb01-glass-8-bezel.stl: 220.8 x 155.8 x 9.9 mm, 106 g
+rb01-glass-8-carrier.stl: 210.8 x 135.8 x 9.0 mm, 125 g
+rb01-glass-8-rear-cover.stl: 210.8 x 135.8 x 78.0 mm, 259 g
+RB-01/glasscockpit-8: unit 1693 g, centre of mass 41.5 mm behind the bezel front
+RB-01/glasscockpit-8-keypad: bezel
+RB-01/glasscockpit-8-keypad: carrier
+RB-01/glasscockpit-8-keypad: rear cover
+RB-01/glasscockpit-8-keypad: clearance check
+RB-01/glasscockpit-8-keypad: renders
+rb01-glass-8-keypad-bezel.stl: 220.8 x 174.3 x 16.9 mm, 147 g
+rb01-glass-8-keypad-carrier.stl: 210.8 x 135.8 x 9.0 mm, 125 g
+rb01-glass-8-keypad-rear-cover.stl: 210.8 x 135.8 x 78.0 mm, 259 g
+RB-01/glasscockpit-8-keypad: unit 1733 g, centre of mass 40.4 mm behind the bezel front
+RB-01/glasscockpit-8-rear-mount: carrier
+RB-01/glasscockpit-8-rear-mount: rear cover
+RB-01/glasscockpit-8-rear-mount: clearance check
+RB-01/glasscockpit-8-rear-mount: renders

@@ -685,8 +685,9 @@ def printed_ahrs(L):
     wx0, wx1, wy0, wy1 = -x1 - 14, -x0 + 14, z0 - 14, z1 + 14
     inside = lambda p: wx0 <= p[0] <= wx1 and wy0 <= p[1] <= wy1
     stl = f"{d}/files/{L.NAME}-carrier{'-left' if L.SPLIT.get('Carrier') else ''}.stl"
-    for loop in section(load(stl), 2, L.CARRIER_T - 0.5):
-        pts = [(bw / 2 - x, bh / 2 - y) for x, y in simplify(loop)]
+    rear = getattr(L, "MOUNT", "front") == "rear"   # printed back face down: y = case z + h/2, z = depth to the back
+    for loop in section(load(stl), 2, 0.5 if rear else L.CARRIER_T - 0.5):
+        pts = [(bw / 2 - x, y - bh / 2 if rear else bh / 2 - y) for x, y in simplify(loop)]
         segs = [("L", a, b) for a, b in zip(pts, pts[1:] + pts[:1]) if inside(a) and inside(b)]
         if segs:
             t.shape("Dwgs.User", "path", segs)
