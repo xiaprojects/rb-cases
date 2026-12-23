@@ -22,6 +22,7 @@ RB-06/printed-case-*/, RB-02/printed-case-*/, RB-02/round-case-*/, RB-01/glassco
                               generated display cases: STL parts, FCStd, cut-out DXF, PNG views
 RB-04/ems-box/                the round RB-01 without its display, shorter: STL, FCStd, drilling DXF, PNG views,
                               generated from the RB-01/3d-synthview-* STLs; the Sfiato is linked from there
+RB-11/sensor-box-flat-*/      generated flat RB-11 boxes (mag, attitude, air, ems): STL, FCStd, drilling DXF, PNG views
 RB-01/f-16-sidestick-grip/    third-party joystick grip: FCStd, STL parts and views generated from its STEP
 README.md                     public index: products table and designs table
 LICENSE.md                    license of every RB-Avionics design
@@ -33,10 +34,12 @@ tools/display_cases.py        FreeCAD generator of the display cases
 tools/step_check.py           checks a display case against the display's STEP model
 tools/joystick_grip.py        FreeCAD generator of the F-16 sidestick grip
 tools/round_box.py            FreeCAD generator of the RB-04 EMS box from the RB-01 round case STLs
+tools/sensor_box_flat.py      FreeCAD generator of the flat RB-11 sensor boxes, one variant per folder
 tools/freecad_render.py       z-buffer PNG renderer shared by the FreeCAD generators
 tools/kicad_templates.py      KiCad generator of every design's board template
 tools/stl_slice.py            STL section helper used by the KiCad generator
 tools/check.sh                layout and file checks, run before committing
+.claude/skills/rb-*/SKILL.md  project skills: the workflows below, step by step
 ```
 
 ## Rules
@@ -81,92 +84,19 @@ tools/check.sh                layout and file checks, run before committing
 
 ## Workflows
 
-Import a new Thingiverse design, or update one after republishing:
+Each workflow is a project skill in `.claude/skills/`. Load it before starting:
 
-1. On the Thing page, use "Download All Files" to get the ZIP.
-2. `tools/import-thing.sh <zip> RB-xx [slug]`. A Thing ID that already has a
-   folder is updated in place: `files/` and `images/` are replaced, so removed
-   parts disappear; the Thingiverse summary is printed for comparison.
-   Review `git status` and `git diff --stat`.
-3. For a new design: replace the TODO description in its README.md. Thingiverse
-   strips all line breaks from the summary, so restore lists and paragraphs
-   while keeping the author's wording. Then add the design to the root README.md
-   and to `RB-xx/README.md`.
-4. `tools/check.sh` must end with 0 failures.
-5. Delete the ZIP.
+- `rb-import-thing`: import or update a Thingiverse ZIP, or add a design that is not on Thingiverse.
+- `rb-cockpit-panel`: change or rebuild the RB-Cockpits panels.
+- `rb-display-case`: change or rebuild a display case (RB-06, RB-02, RB-01 GlassCockpit), and the
+  STEP check.
+- `rb-kicad-boards`: regenerate the KiCad board templates, and the `pcbnew` API traps.
+- `rb-freecad`: running and debugging any FreeCAD generator (snap, `/tmp`, silent exits, STEP
+  measuring), the RB-04 EMS box and the F-16 grip.
+- `rb-finish`: `tools/check.sh`, stray files and the commit convention (`<issue title> #<n>`).
 
-Change or rebuild a cockpit panel:
-
-1. Edit the layout or the cut-out parameters in `tools/cockpit_layouts.py`
-   (print parameters such as thickness and dovetails are in `tools/cockpit_panels.py`). Layout coordinates come from
-   `../rb-panel-concept/scene/homecockpit.html` (mm, origin top left, y down);
-   comment any deviation from the render.
-2. `freecad.cmd tools/cockpit_panels.py` from the repo root (about 2 minutes;
-   `RB_ONLY=<prefix>` for one cockpit). FreeCAD is a snap: it cannot see `/tmp`,
-   so scripts and outputs it touches must live under `$HOME`. Its command mode
-   drops `SystemExit` messages, so the script prints errors itself, and its
-   progress output interleaves with the script's lines.
-3. Look at every changed `images/layout*.svg`, for example rendered with
-   `google-chrome --headless=new --screenshot=<png> --window-size=W,H file://...`.
-   Seams must not leave slivers along cut-outs.
-4. `tools/check.sh`.
-
-Change or rebuild a display case (the RB-06 printed cases, the RB-02 2.41" case,
-the round 1.75" case and the RB-01 GlassCockpit 8" unit and remote round display):
-
-1. Edit the case in `tools/display_case_layouts.py` (display, Pi, AHRS plane,
-   carrier openings and recesses, holes) or the shapes in `tools/display_cases.py`.
-   Display data come from Waveshare's STEP models: each case's comment says
-   which file and how its axes map to the case.
-2. `RB_ONLY=<folder> freecad.cmd tools/display_cases.py` from the repo root
-   (about a minute a case; all of them take about ten). It stops if a part
-   overlaps the display, the Pi, the AHRS board or the room their plugs need,
-   and it writes the PNG views with its own z-buffer renderer.
-3. Look at the three PNGs in `images/`, then rebuild the board template:
-   `RB_ONLY=<folder> python3 tools/kicad_templates.py`.
-4. `tools/check.sh`.
-5. After a new display or a moved part, check the case against the display's
-   STEP model: `RB_ONLY=<folder> STEP=<model.stp> freecad.cmd tools/step_check.py`.
-   The models are Waveshare's: they stay out of the repo, under `$HOME`.
-
-Rebuild the RB-04 EMS box (about a minute): `freecad.cmd tools/round_box.py` from the repo
-root, look at the three PNGs in `RB-04/ems-box/images/`, then `tools/check.sh`. It shortens the
-RB-01 Ogiva and Base A and fuses the Flangia into the front cover; the RB-01 STLs stay as
-published. It stops if two parts, or a part and the converter's or the plugs' room, overlap
-beyond the fits the RB-01 parts have with each other.
-
-Rebuild the F-16 sidestick grip (about a minute):
-
-1. `freecad.cmd tools/joystick_grip.py` from the repo root. `files/Viper_Stick_assem.STEP`
-   and `files/Viper_Left.STL` are the author's and stay as published; everything else
-   in `files/` and `images/` is generated. The left shell prints from the author's STL
-   because one STEP face cannot be meshed: see the script's docstring.
-2. Look at the three `images/grip-*.png`, then `tools/check.sh`.
-
-Rebuild the KiCad board templates (after changing a case, a cockpit layout or
-the script):
-
-1. `python3 tools/kicad_templates.py` from the repo root, with the system Python
-   that has KiCad 9's `pcbnew` module (`RB_ONLY=<path prefix>` for some designs).
-   It slices the case STLs at each board plane, writes the projects, runs
-   `kicad-cli pcb drc` and draws `images/kicad-<project>.svg` from the saved board.
-2. Look at the changed previews; a cockpit layout change needs both generators.
-3. `tools/check.sh`.
-
-In FreeCAD's command mode a script argument is imported as a module, so a script
-named like a standard module (`socket.py`) silently runs nothing; the snap remaps
-`~`, so use absolute paths. On imported STEP solids, `Shape.BoundBox` includes spline
-control points and overstates curved parts by tens of mm, and `Shape.Volume` can be
-4 % off: measure the mesh instead.
-
-In `pcbnew`'s Python API, `GetLayerID()` wants display names (`User.Drawings`), so
-the script uses the layer constants, and there is no `PAGE_INFO`: the paper size
-is set in the saved file. A headless `kicad-cli` has no footprint library table,
-so its "library not in configuration" warnings are filtered out.
-
-Add a design that is not on Thingiverse: create `RB-xx/<slug>/` with `files/`,
-`images/` and a README.md that states author, license, units and material
-(sheet thickness for DXF), and links every file and image.
+The order is always: edit the script or layout, run the generator, look at the generated
+views, rebuild the boards, then run `tools/check.sh`.
 
 `tools/check.sh` checks: no spaces in paths, no ZIPs, STL files are valid binary
 or ASCII STL, files under GitHub's 100 MB limit (warns over 50 MB), relative

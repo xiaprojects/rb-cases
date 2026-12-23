@@ -17,6 +17,7 @@ The printed designs are also published on Thingiverse:
 | RB-04: engine monitoring, temperatures, pressures, fuel and RPM | Raspberry Pi 5 with the EMS HAT, or ESP32 | [RB-04](RB-04/) |
 | RB-06: Android display, OLED or TFT | Raspberry Pi 5 with Android | [RB-06](RB-06/) |
 | RB-07: commercial version, sold by Lammy | see [rbavionics.com](https://www.rbavionics.com) | [RB-07](RB-07/) |
+| RB-11: remote sensor node, attitude, compass, air data or engine temperatures over USB | ESP32-C3 | [RB-11](RB-11/) |
 | Flight simulator home cockpits: 3D-printable panels for RB instruments | RB-01, RB-02 family, RB-04, RB-05, RB-09 | [RB-Cockpits](RB-Cockpits/) |
 
 RB-05 (Stratux traffic display) has no designs of its own here.
@@ -50,6 +51,11 @@ RB-05 (Stratux traffic display) has no designs of its own here.
 | [Printed case, Waveshare 70H-1024600](RB-06/printed-case-waveshare-70h/) | RB-06 | 3 STL, 1 DXF | RB-Avionics | Personal use; commercial by agreement | — |
 | [Printed case, Waveshare 7.9"](RB-06/printed-case-waveshare-7-9/) | RB-06 | 3 STL, 1 DXF | RB-Avionics | Personal use; commercial by agreement | — |
 | [Printed case, Waveshare 13.3" AMOLED](RB-06/printed-case-waveshare-13-3-amoled/) | RB-06 | 6 STL, 1 DXF | RB-Avionics | Personal use; commercial by agreement | — |
+| [Sensor box](RB-11/sensor-box/) | RB-11 | 2 STL, 1 DXF | RB-Avionics | Personal use; commercial by agreement | — |
+| [Flat sensor box, MAG](RB-11/sensor-box-flat-mag/) | RB-11 | 2 STL, 1 DXF | RB-Avionics | Personal use; commercial by agreement | — |
+| [Flat sensor box, Attitude](RB-11/sensor-box-flat-attitude/) | RB-11 | 2 STL, 1 DXF | RB-Avionics | Personal use; commercial by agreement | — |
+| [Flat sensor box, Air](RB-11/sensor-box-flat-air/) | RB-11 | 2 STL, 1 DXF | RB-Avionics | Personal use; commercial by agreement | — |
+| [Flat sensor box, EMS](RB-11/sensor-box-flat-ems/) | RB-11 | 3 STL, 1 DXF | RB-Avionics | Personal use; commercial by agreement | — |
 | [Desktop pod](RB-Cockpits/desktop-pod/) | Cockpits | 4 STL, 1 DXF | RB-Avionics | Personal use; commercial by agreement | — |
 | [Six-pack trainer](RB-Cockpits/six-pack-trainer/) | Cockpits | 13 STL, 1 DXF | RB-Avionics | Personal use; commercial by agreement | — |
 | [Glass-cockpit rig](RB-Cockpits/glass-cockpit-rig/) | Cockpits | 14 STL, 3 DXF | RB-Avionics | Personal use; commercial by agreement | — |
